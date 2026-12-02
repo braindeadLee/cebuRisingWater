@@ -336,7 +336,7 @@ public class MainMenuScreen extends ScreenAdapter {
         switch (index) {
 
             case 0:
-                game.setScreen(new TalambanGameScreen(game));
+                game.setScreen(new TalambanGameScreen(game, !game.isTutorialCompleted()));
                 break;
 
             case 1:

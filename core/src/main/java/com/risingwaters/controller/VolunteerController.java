@@ -32,16 +32,16 @@ public final class VolunteerController {
         CleanupTarget target = null;
         float nearest = ASSIGN_RANGE * ASSIGN_RANGE;
         for (Drainage drain : flood.getDrains()) {
-            if (drain.isCleared() || isAssigned(drain)) continue;
+            if (drain.isCleared() || isAssigned(drain) || !flood.canCleanTarget(drain)) continue;
             float d = drain.getPosition().dst2(x, y);
             if (d < nearest) { target = drain; nearest = d; }
         }
         for (GarbagePile pile : flood.getGarbage()) {
-            if (pile.isCleared() || isAssigned(pile)) continue;
+            if (pile.isCleared() || isAssigned(pile) || !flood.canCleanTarget(pile)) continue;
             float d = pile.getPosition().dst2(x, y);
             if (d < nearest) { target = pile; nearest = d; }
         }
-        if (target == null) { message = "Get closer to an uncleared cleanup spot."; return; }
+        if (target == null) { message = "No ready task nearby. Protect the drain and remove blockage first."; return; }
         helper.assign(target, target instanceof Drainage ? 6f : 4f);
         message = helper.getName() + " assigned to " + target.getId();
     }

@@ -1,14 +1,14 @@
 {
-    "activeFile": "assets/maps/mission1/mission1_talamban.tmx",
+    "activeFile": "assets/maps/mission3/A.S Fortuna.tmx",
     "expandedProjectPaths": [
         "assets/tilesets/urban",
         ".idea",
-        "assets",
         "assets/tilesets",
-        "assets/maps/mission1",
         "assets/maps/mission2",
-        ".",
-        "assets/maps"
+        "assets/maps",
+        "assets",
+        "assets/maps/mission1",
+        "."
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
     "fileStates": {
@@ -122,19 +122,59 @@
         },
         "assets/maps/mission1/mission1_talamban.tmx": {
             "expandedObjectLayers": [
+                10,
+                11,
                 12,
                 6,
                 9,
                 7,
-                8,
-                10,
-                11
+                8
             ],
-            "scale": 0.33,
-            "selectedLayer": 10,
+            "scale": 0.75,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 910.6060606060605,
-                "y": 475.75757575757575
+                "x": 959.9999999999999,
+                "y": 576
+            }
+        },
+        "assets/maps/mission1/mission1_talamban_legacy_tiles.tmx": {
+            "scale": 0.6179947916666666,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 960.3640807382749,
+                "y": 576.0566347815094
+            }
+        },
+        "assets/maps/mission1/mission1_talamban_previous_gated.tmx": {
+            "scale": 0.6179947916666666,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 959.5550124309975,
+                "y": 576.0566347815095
+            }
+        },
+        "assets/maps/mission1/mission1_visual_draft.tmx": {
+            "scale": 0.6179947916666666,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 958.7459441237202,
+                "y": 576.0566347815094
+            }
+        },
+        "assets/maps/mission2/mission2_banilad_colon.tmx": {
+            "scale": 0.5,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 1199,
+                "y": 720
+            }
+        },
+        "assets/maps/mission2/mission2_visual_draft.tmx": {
+            "scale": 0.49439583333333326,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1199.443765538747,
+                "y": 720.0707934768867
             }
         },
         "assets/maps/mission2/test.tmx": {
@@ -159,6 +199,22 @@
         },
         "assets/maps/mission2/test.tmx#Tileset_Modern_Garbage_Rasak": {
             "scaleInDock": 1
+        },
+        "assets/maps/mission3/A.S Fortuna.tmx": {
+            "scale": 0.4119965277777778,
+            "selectedLayer": 16,
+            "viewCenter": {
+                "x": 1440.546121107412,
+                "y": 864.0849521722643
+            }
+        },
+        "assets/maps/mission3/mission3_visual_draft.tmx": {
+            "scale": 0.4119965277777778,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1439.3325186464963,
+                "y": 864.0849521722641
+            }
         },
         "assets/tilesets/A1_Modern_Outside_Rasak.tsx": {
             "scaleInDock": 1
@@ -236,20 +292,23 @@
     "map.tileWidth": 48,
     "map.width": 40,
     "openFiles": [
-        "assets/maps/mission1/mission1_talamban.tmx"
+        "assets/maps/mission3/A.S Fortuna.tmx"
     ],
     "project": "cebuRisingWater.tiled-project",
     "property.type": "bool",
     "recentFiles": [
+        "assets/maps/mission3/A.S Fortuna.tmx",
         "assets/maps/mission1/mission1_talamban.tmx",
+        "assets/maps/mission2/mission2_visual_draft.tmx",
+        "assets/maps/mission3/mission3_visual_draft.tmx",
+        "assets/maps/mission2/mission2_banilad_colon.tmx",
+        "assets/maps/mission1/mission1_talamban_previous_gated.tmx",
+        "assets/maps/mission1/mission1_visual_draft.tmx",
+        "assets/maps/mission1/mission1_talamban_legacy_tiles.tmx",
         "C:/Users/Emmanuel/Downloads/Talamban_Existing_Map_With_Buildings/maps/mission1/mission1_talamban.tmx",
         "C:/Users/Emmanuel/Downloads/Rasaks_Tiled_Starter_FIXED/Rasaks_Tiled_Starter_FIXED/Talamban_Starter.tmx",
         "assets/tilesets/urban/A2_Modern_City_Rasak.tsx",
-        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_FINAL_Layered_TMX_Maps/Cebu_Rising_Waters_Layered_Maps/mission1_talamban.tmx",
-        "C:/Users/Emmanuel/Downloads/cebu_rising_waters_ready_map/cebu_rising_waters_ready_map/tutorial.tmx",
-        "C:/Users/Emmanuel/Downloads/cebu_rising_waters_ready_map/cebu_rising_waters_ready_map/mission1_talamban.tmx",
-        "assets/maps/level1_talamban.tmx",
-        "assets/maps/mission2/test.tmx"
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_FINAL_Layered_TMX_Maps/Cebu_Rising_Waters_Layered_Maps/mission1_talamban.tmx"
     ],
     "tileset.embedInMap": false,
     "tileset.lastUsedFilter": "Tiled tileset files (*.tsx *.xml)",

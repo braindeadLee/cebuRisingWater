@@ -33,8 +33,23 @@ public final class MissionSelectScreen extends ScreenAdapter {
             dispose();
             return;
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_0)) {
+            game.setScreen(new TalambanGameScreen(game, true));
+            dispose();
+            return;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1) && game.isMissionUnlocked(1)) {
             game.setScreen(new TalambanGameScreen(game));
+            dispose();
+            return;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2) && game.isMissionUnlocked(2)) {
+            game.setScreen(new BaniladColonGameScreen(game));
+            dispose();
+            return;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3) && game.isMissionUnlocked(3)) {
+            game.setScreen(new FortunaGameScreen(game));
             dispose();
             return;
         }
@@ -50,16 +65,25 @@ public final class MissionSelectScreen extends ScreenAdapter {
         font.setColor(Color.valueOf("8DDFD5"));
         font.draw(batch, "MISSIONS", 112, 495);
         font.setColor(Color.WHITE);
-        font.draw(batch, "1. Talamban - The First Warning  [PLAY: press 1]", 112, 431);
-        font.draw(batch, "2. Banilad / Colon - When the Roads Disappear", 112, 362);
-        font.draw(batch, "3. A.S. Fortuna - Rising Pressure", 112, 293);
-        font.draw(batch, "4. Guadalupe - The Storm", 112, 224);
+        font.draw(batch, "0. Training Tutorial  [PLAY: press 0]", 112, 465);
+        font.draw(batch, game.isMissionUnlocked(1)
+                ? "1. Talamban - The First Warning  [PLAY: press 1]"
+                : "1. Talamban - LOCKED: complete tutorial first", 112, 431);
+        font.draw(batch, game.isMissionUnlocked(2)
+                ? "2. Banilad / Colon - When the Roads Disappear [PLAY: press 2]"
+                : "2. Banilad / Colon - LOCKED: finish Talamban", 112, 362);
+        font.draw(batch, game.isMissionUnlocked(3)
+                ? "3. A.S. Fortuna - Rising Pressure [PLAY: press 3]"
+                : "3. A.S. Fortuna - Rising Pressure (locked)", 112, 293);
+        font.draw(batch, game.isMissionUnlocked(4)
+                ? "4. Guadalupe - Unlocked (coming in Milestone 14)"
+                : "4. Guadalupe - Locked: finish A.S. Fortuna", 112, 224);
         font.setColor(Color.valueOf("F4DD92"));
         font.draw(batch, game.isMissionUnlocked(2)
-                ? "Mission 2 unlocked - gameplay coming in Milestone 10"
-                : "Mission 2 locked - finish Talamban to unlock", 112, 323);
+                ? "Mission 2 ready: T clears traffic obstacles; rescue and restore access"
+                : "Finish Talamban to unlock Mission 2", 112, 323);
         font.setColor(Color.LIGHT_GRAY);
-        font.draw(batch, "Missions 3 and 4 are locked until their levels are added.", 112, 170);
+        font.draw(batch, "Mission 3: J collect, K deliver supplies. Mission 4 arrives next.", 112, 170);
         font.draw(batch, "ESC: Main menu", 112, 107);
         batch.end();
     }

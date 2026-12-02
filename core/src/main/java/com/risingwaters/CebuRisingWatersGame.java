@@ -11,20 +11,36 @@ public class CebuRisingWatersGame extends Game {
     private Shop shop;
     private int funds;
     private boolean talambanRewardClaimed;
+    private boolean tutorialCompleted;
+    private boolean mission2Completed;
+    private boolean mission3Completed;
 
     @Override
     public void create() {
         save = Gdx.app.getPreferences("cebu-rising-waters-progress");
         funds = save.getInteger("funds", 0);
         talambanRewardClaimed = save.getBoolean("talambanRewardClaimed", false);
+        // Existing Talamban players keep their unlocked progress.
+        tutorialCompleted = save.getBoolean("tutorialCompleted", false) || talambanRewardClaimed;
+        mission2Completed = save.getBoolean("mission2Completed", false);
+        mission3Completed = save.getBoolean("mission3Completed", false);
         shop = new Shop(save);
         setScreen(new MainMenuScreen(this));
+    }
+
+    public boolean isTutorialCompleted() { return tutorialCompleted; }
+    public void completeTutorial() {
+        if (tutorialCompleted) return;
+        tutorialCompleted = true;
+        save.putBoolean("tutorialCompleted", true);
+        save.flush();
     }
 
     public int getFunds() { return funds; }
     public Shop getShop() { return shop; }
     public boolean isMissionUnlocked(int mission) {
-        return mission == 1 || (mission == 2 && talambanRewardClaimed);
+        return (mission == 1 && tutorialCompleted) || (mission == 2 && talambanRewardClaimed)
+                || (mission == 3 && mission2Completed) || (mission == 4 && mission3Completed);
     }
 
     public boolean buyUpgrade(int type) {
@@ -46,6 +62,22 @@ public class CebuRisingWatersGame extends Game {
         save.flush();
     }
 
+
+    public void awardMission2Completion(int amount) {
+        funds += Math.max(0, amount);
+        mission2Completed = true;
+        save.putInteger("funds", funds);
+        save.putBoolean("mission2Completed", true);
+        save.flush();
+    }
+
+    public void awardMission3Completion(int amount) {
+        funds += Math.max(0, amount);
+        mission3Completed = true;
+        save.putInteger("funds", funds);
+        save.putBoolean("mission3Completed", true);
+        save.flush();
+    }
 
     @Override
     public void dispose() {

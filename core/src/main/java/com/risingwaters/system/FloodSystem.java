@@ -16,6 +16,7 @@ public final class FloodSystem {
     private static final float CLEANUP_RANGE = 90f;
     private final Array<Rectangle> heavyZones = new Array<>();
     private float surgeBonus;
+    private boolean portableBarriers;
     private final float mapWidth;
     private final float mapHeight;
     private final Rectangle evacuation;
@@ -25,7 +26,7 @@ public final class FloodSystem {
     private static final float BARRIER_RANGE = 118f;
     private static final float PROTECTION_RADIUS = 175f;
     private int barrierSupplies;
-    private String barrierMessage = "P: place a barrier near a marked spot.";
+    private String barrierMessage = "P: place equipment near a clogged drain after rescuing everyone.";
     private float depth = 1f;
     private float targetDepth = 1f;
     private int cleaners;
@@ -48,9 +49,21 @@ public final class FloodSystem {
 
     public void addHeavyZone(Rectangle zone) { heavyZones.add(new Rectangle(zone)); }
     public Array<Rectangle> getHeavyZones() { return heavyZones; }
+    public void enablePortableBarriers() { portableBarriers = true; }
+    public void setBarrierMessage(String text) { barrierMessage = text; }
+    public boolean isDrainProtected(Drainage drain) {
+        return protectedDrainAt(drain.getPosition().x, drain.getPosition().y);
+    }
+    public boolean isInDryWorkArea(float x, float y) {
+        return portableBarriers && protectedDrainAt(x, y);
+    }
+    public boolean hasPortableBarriers() { return portableBarriers; }
+    public void addBarrierSupplies(int quantity) { barrierSupplies += Math.max(0, quantity); }
     public void setSurgeBonus(float bonus) { surgeBonus = Math.max(0f, bonus); }
     public float getLocalDepth(float x, float y) {
         if (!insideMap(x, y) || evacuation.contains(x, y)) return 0f;
+        // A pair of barriers around a clogged drain creates a dry cleanup pocket.
+        if (portableBarriers && protectedDrainAt(x, y)) return 0f;
         float extra = surgeBonus;
         for (Rectangle zone : heavyZones) {
             if (zone.contains(x, y)) { extra += 0.25f; break; }
@@ -65,27 +78,56 @@ public final class FloodSystem {
     public int getBarrierSupplies() { return barrierSupplies; }
     public String getBarrierMessage() { return barrierMessage; }
 
-    public boolean isProtected(float x, float y) {
-        float r2 = PROTECTION_RADIUS * PROTECTION_RADIUS;
-        for (FloodBarrier barrier : barriers) {
-            if (barrier.isPlaced() && barrier.getPosition().dst2(x, y) <= r2) return true;
+    private boolean protectedDrainAt(float x, float y) {
+        // This also runs while drawing drains; use indices to avoid nested Array iterators.
+        for (int i = 0; i < drains.size; i++) {
+            Drainage drain = drains.get(i);
+            if (drain.getPosition().dst2(x, y) > 125f * 125f) continue;
+            int nearby = 0;
+            for (int j = 0; j < barriers.size; j++) {
+                FloodBarrier barrier = barriers.get(j);
+                if (barrier.isPlaced() && barrier.getPosition().dst2(drain.getPosition()) < 145f * 145f) nearby++;
+            }
+            if (nearby >= 2) return true;
         }
         return false;
     }
 
+    public boolean isProtected(float x, float y) {
+        // A single barrier does not remove a strong current.
+        return protectedDrainAt(x, y);
+    }
+
+    // Place an actual carried barrier at the chosen position, not a map marker.
     public void placeBarrier(float x, float y) {
-        FloodBarrier closest = null;
-        float best = BARRIER_RANGE * BARRIER_RANGE;
-        for (FloodBarrier barrier : barriers) {
-            if (barrier.isPlaced()) continue;
-            float dist = barrier.getPosition().dst2(x, y);
-            if (dist <= best) { closest = barrier; best = dist; }
+        if (barrierSupplies <= 0) {
+            barrierMessage = "Out of barriers. Visit a depot if one is available.";
+            return;
         }
-        if (closest == null) { barrierMessage = "Move closer to a barrier spot."; return; }
-        if (barrierSupplies <= 0) { barrierMessage = "No barriers left."; return; }
-        closest.place();
+        Drainage closest = null;
+        float best = 160f * 160f;
+        for (Drainage drain : drains) {
+            if (drain.isCleared()) continue;
+            float distance = drain.getPosition().dst2(x, y);
+            if (distance < best) { closest = drain; best = distance; }
+        }
+        if (closest == null || evacuation.contains(x, y)) {
+            barrierMessage = "Deploy barriers close to a clogged drain, outside the safe zone.";
+            return;
+        }
+        for (FloodBarrier b : barriers) {
+            if (b.isPlaced() && b.getPosition().dst2(x, y) < 46f * 46f) {
+                barrierMessage = "Place the next barrier farther away, around the drainage inlet.";
+                return;
+            }
+        }
+        FloodBarrier placed = new FloodBarrier("Portable-" + (barriers.size + 1), x, y);
+        placed.place();
+        barriers.add(placed);
         barrierSupplies--;
-        barrierMessage = closest.getId() + " placed. Current is weaker nearby.";
+        barrierMessage = isDrainProtected(closest)
+                ? "Drain protected! Disembark with B, clear blockage then drainage with C."
+                : "Barrier placed. Put another spaced barrier near this drain.";
     }
     public Array<Drainage> getDrains() { return drains; }
     public Array<GarbagePile> getGarbage() { return garbage; }
@@ -116,7 +158,8 @@ public final class FloodSystem {
     }
 
     public boolean canBoatOccupy(float x, float y, float radius) {
-        if (getLocalDepth(x, y) <= BOAT_DEPTH) return false;
+        if (getLocalDepth(x, y) <= BOAT_DEPTH
+                && !(portableBarriers && protectedDrainAt(x, y))) return false;
         Rectangle hitbox = new Rectangle(x-radius, y-radius, radius*2f, radius*2f);
         return hitbox.x >= 0 && hitbox.y >= 0 && hitbox.x + hitbox.width <= mapWidth
             && hitbox.y + hitbox.height <= mapHeight && !hitbox.overlaps(evacuation);
@@ -140,6 +183,33 @@ public final class FloodSystem {
 
     public void cancelCleaning() { cleaningDrain = null; cleaningProgress = 0f; }
 
+    // Loose trash away from drainage can be collected safely from the boat.
+    // Garbage lodged at an inlet still needs a dry barrier-protected work area.
+    public void cleanLooseGarbageFromBoat(float x, float y) {
+        GarbagePile nearest = null;
+        float best = CLEANUP_RANGE * CLEANUP_RANGE;
+        for (GarbagePile pile : garbage) {
+            if (pile.isCleared()) continue;
+            float distance = pile.getPosition().dst2(x, y);
+            if (distance < best) { nearest = pile; best = distance; }
+        }
+        if (nearest == null) {
+            message = "No roadside trash in reach. Sail closer or enter a dry work area.";
+            return;
+        }
+        for (Drainage drain : drains) {
+            if (!drain.isCleared() && nearest.getPosition().dst2(drain.getPosition()) < 165f * 165f) {
+                message = "Drain blockage: place two barriers, disembark, then clear it on foot.";
+                return;
+            }
+        }
+        if (cleaners <= 0) { message = "No garbage cleaners left."; return; }
+        nearest.clear();
+        cleaners--;
+        message = nearest.getId() + " collected from the rescue boat!";
+        updateTarget();
+    }
+
     public void clean(float x, float y, float delta, boolean held, boolean justPressed) {
         if (!held) { cancelCleaning(); return; }
         GarbagePile nearbyGarbage = null;
@@ -152,6 +222,15 @@ public final class FloodSystem {
         if (nearbyGarbage != null && justPressed) {
             cancelCleaning();
             if (cleaners <= 0) { message = "No garbage cleaners left."; return; }
+            if (portableBarriers) {
+                for (Drainage d : drains) {
+                    if (d.getPosition().dst2(nearbyGarbage.getPosition()) < 165f*165f
+                            && !protectedDrainAt(d.getPosition().x, d.getPosition().y)) {
+                        message = "Block the water around the drain with two barriers before removing garbage.";
+                        return;
+                    }
+                }
+            }
             nearbyGarbage.clear();
             cleaners--;
             message = nearbyGarbage.getId() + " cleared!";
@@ -170,6 +249,20 @@ public final class FloodSystem {
             if (justPressed) message = "Get closer to garbage or a drain.";
             return;
         }
+        if (portableBarriers) {
+            if (!protectedDrainAt(nearbyDrain.getPosition().x, nearbyDrain.getPosition().y)) {
+                cancelCleaning();
+                message = "Block the current first: deploy two barriers beside this drain (P).";
+                return;
+            }
+            for (GarbagePile pile : garbage) {
+                if (!pile.isCleared() && pile.getPosition().dst2(nearbyDrain.getPosition()) < 165f*165f) {
+                    cancelCleaning();
+                    message = "Remove the garbage blocking this drain before unclogging it.";
+                    return;
+                }
+            }
+        }
         if (nearbyDrain != cleaningDrain) { cleaningDrain = nearbyDrain; cleaningProgress = 0f; }
         cleaningProgress += delta;
         message = "Cleaning " + nearbyDrain.getId() + " (hold C): "
@@ -182,8 +275,27 @@ public final class FloodSystem {
         }
     }
 
+    public boolean canCleanTarget(CleanupTarget target) {
+        if (!portableBarriers) return true;
+        if (target instanceof Drainage) {
+            Drainage drain = (Drainage) target;
+            if (!protectedDrainAt(drain.getPosition().x, drain.getPosition().y)) return false;
+            for (GarbagePile pile : garbage)
+                if (!pile.isCleared() && pile.getPosition().dst2(drain.getPosition()) < 165f * 165f) return false;
+            return true;
+        }
+        if (target instanceof GarbagePile) {
+            for (int i = 0; i < drains.size; i++) {
+                Drainage drain = drains.get(i);
+                if (drain.getPosition().dst2(target.getPosition()) < 165f * 165f
+                        && !protectedDrainAt(drain.getPosition().x, drain.getPosition().y)) return false;
+            }
+        }
+        return true;
+    }
+
     public void finishVolunteerCleanup(CleanupTarget target) {
-        if (target.isCleared()) return;
+        if (target.isCleared() || !canCleanTarget(target)) return;
         target.clear();
         message = target.getId() + " cleared by volunteer!";
         updateTarget();
