@@ -41,10 +41,27 @@ import com.risingwaters.ability.MoraleBoost;
 import com.risingwaters.event.FlashFloodEvent;
 import com.risingwaters.controller.VolunteerController;
 import com.risingwaters.model.Volunteer;
+import com.risingwaters.model.TrafficObstacle;
+import com.risingwaters.controller.TrafficController;
+import com.risingwaters.mission.BaniladColonMission;
+import com.risingwaters.mission.FortunaMission;
+import com.risingwaters.controller.ResourceController;
 
 // Talamban gameplay screen. The player and boat are placeholders for now.
 public class TalambanGameScreen extends ScreenAdapter {
-    private static final String MAP_PATH = "maps/mission1/mission1_talamban.tmx";
+    private static final String MAP_PATH = "maps/mission1/Talamban.tmx";
+    private static final String TUTORIAL_MAP_PATH = "maps/tutorial/tutorial_training.tmx";
+    private final boolean tutorial;
+    private final boolean missionTwo;
+    private final boolean missionThree;
+    private ResourceController resources;
+    private TrafficController traffic;
+    private Rectangle tutorialCheckpoint = new Rectangle();
+    private boolean tutorialWalked;
+    private boolean tutorialLaunched;
+    private boolean tutorialRepaired;
+    private boolean tutorialBarrier;
+    private boolean tutorialBoatDamaged;
     private static final float VIEW_WIDTH = 960f;
     private static final float VIEW_HEIGHT = 540f;
     private static final float SPEED = 215f;
@@ -85,7 +102,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     private String healthMessage = "Stay in the boat when the water is deep.";
     private boolean drivingBoat;
     private boolean boatSummoned;
-    private TalambanMission mission;
+    private Mission mission;
     private final MoraleBoost moraleBoost = new MoraleBoost();
     private final FlashFloodEvent flashFlood = new FlashFloodEvent();
     private VolunteerController volunteers;
@@ -96,8 +113,22 @@ public class TalambanGameScreen extends ScreenAdapter {
 
 
     public TalambanGameScreen(CebuRisingWatersGame game) {
+        this(game, false);
+    }
+
+    // The training mission reuses all of Talamban's actual mechanics.
+    public TalambanGameScreen(CebuRisingWatersGame game, boolean tutorial) {
+        this(game, tutorial ? 0 : 1);
+    }
+
+    protected TalambanGameScreen(CebuRisingWatersGame game, int missionNumber) {
         this.game = game;
-        map = new TmxMapLoader().load(MAP_PATH);
+        this.tutorial = missionNumber == 0;
+        this.missionTwo = missionNumber == 2;
+        this.missionThree = missionNumber == 3;
+        map = new TmxMapLoader().load(tutorial ? TUTORIAL_MAP_PATH
+                : missionTwo ? "maps/mission2/Banilad.tmx"
+                : missionThree ? "maps/mission3/A.S Fortuna.tmx" : MAP_PATH);
         mapWidth = ((Number) map.getProperties().get("width")).floatValue()
                 * ((Number) map.getProperties().get("tilewidth")).floatValue();
         mapHeight = ((Number) map.getProperties().get("height")).floatValue()
@@ -112,10 +143,18 @@ public class TalambanGameScreen extends ScreenAdapter {
         loadBuildingCollisions();
         loadGateAreas();
         loadPlayerSpawn();
+        if (tutorial) tutorialCheckpoint = readZone("TutorialCheckpoint");
         loadRescueObjects();
         loadBoat();
         loadFloodCleanup();
-        mission = new TalambanMission(rescue, flood);
+        if (missionTwo) traffic = new TrafficController(map, walls);
+        if (missionThree) {
+            resources = new ResourceController(map);
+            flood.enablePortableBarriers();
+        }
+        mission = missionTwo ? new BaniladColonMission(rescue, flood, traffic)
+                : missionThree ? new FortunaMission(rescue, flood, resources)
+                : new TalambanMission(rescue, flood);
         volunteers = new VolunteerController(game.getShop().getLevel(Shop.VOLUNTEERS), flood);
         // Start at the safe playground so the boat is available right away.
         movePlayerToSafeStart();
@@ -360,6 +399,13 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         boatSummoned = true;
         drivingBoat = true;
+        if (tutorial) {
+            tutorialLaunched = true;
+            if (!tutorialBoatDamaged) {
+                boat.takeDamage(25f); // A small repair exercise for training.
+                tutorialBoatDamaged = true;
+            }
+        }
         player.setPosition(boat.getPosition().x - PLAYER_SIZE/2f, boat.getPosition().y - PLAYER_SIZE/2f);
         boatMessage = "Boat launched. Pick up civilians with E, unload at the gate with U.";
     }
@@ -431,12 +477,18 @@ public class TalambanGameScreen extends ScreenAdapter {
             float x = drivingBoat ? boat.getPosition().x : centerX();
             float y = drivingBoat ? boat.getPosition().y : centerY();
             flood.placeBarrier(x, y);
+            if (tutorial) {
+                for (FloodBarrier b : flood.getBarriers()) {
+                    if (b.isPlaced()) tutorialBarrier = true;
+                }
+            }
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.H) && repairKits > 0
                 && boat.getHealth() < boat.getMaxHealth() && (drivingBoat || nearBoat()
                 || rescue.isInEvacuationZone(centerX(), centerY()))) {
             boat.repair(35f);
             repairKits--;
+            if (tutorial) tutorialRepaired = true;
             healthMessage = "Boat repaired (+35 HP).";
         }
 
@@ -463,6 +515,19 @@ public class TalambanGameScreen extends ScreenAdapter {
                         + "/" + rescue.getCivilianCount() + ").");
             }
         }
+        if (missionThree) {
+            float x = drivingBoat ? boat.getPosition().x : centerX();
+            float y = drivingBoat ? boat.getPosition().y : centerY();
+            if (Gdx.input.isKeyJustPressed(Input.Keys.J) && resources.collect(x, y)) {
+                // Every supply collection carries flood-barrier equipment too.
+                flood.addBarrierSupplies(2);
+            }
+            if (Gdx.input.isKeyJustPressed(Input.Keys.K)) resources.deliver(x, y);
+        }
+        if (missionTwo) traffic.update(delta,
+                drivingBoat ? boat.getPosition().x : centerX(),
+                drivingBoat ? boat.getPosition().y : centerY(),
+                Gdx.input.isKeyPressed(Input.Keys.T));
         volunteers.update(delta);
         moraleBoost.update(delta);
         flood.update(delta);
@@ -481,7 +546,9 @@ public class TalambanGameScreen extends ScreenAdapter {
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             // Start the mission again from the beginning.
-            game.setScreen(new TalambanGameScreen(game));
+            game.setScreen(missionTwo ? new BaniladColonGameScreen(game)
+                    : missionThree ? new FortunaGameScreen(game)
+                    : new TalambanGameScreen(game, tutorial));
             dispose();
             return;
         }
@@ -492,16 +559,35 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         float step = Math.min(delta, 1f / 30f);
         // The surge changes water behavior but does not reset cleanup progress.
-        flashFlood.update(step, !rescue.isComplete() && flood.getDepth() > 0.4f);
+        flashFlood.update(step, !tutorial && !rescue.isComplete() && flood.getDepth() > 0.4f);
         flood.setSurgeBonus(flashFlood.getSurgeAmount());
         if (!mission.isFinished()) handleBoatControls(step);
-        mission.update(step, rescue, flood, boat, playerHealth);
+        if (tutorial && !tutorialWalked && tutorialCheckpoint.contains(centerX(), centerY())) {
+            tutorialWalked = true;
+        }
+        // Finish both equipment exercises before ending the tutorial.
+        boolean equipmentDone = !tutorial || (tutorialWalked && tutorialLaunched
+                && tutorialBarrier && tutorialRepaired);
+        if (equipmentDone || playerHealth <= 0 || !boat.canMove()) {
+            mission.update(step, rescue, flood, boat, playerHealth);
+        }
         if (mission.isFinished()) {
             MissionResult result = mission.makeResult(rescue, flood, boat, playerHealth, repairKits,
                     2 + game.getShop().getLevel(Shop.REPAIR_SUPPLIES),
                     4 + game.getShop().getLevel(Shop.CLEANUP_TOOLS));
-            if (result.isSuccess()) game.awardTalambanCompletion(result.getReward());
-            game.setScreen(new MissionResultScreen(game, result));
+            if (tutorial) {
+                if (result.isSuccess()) game.completeTutorial();
+                game.setScreen(new TutorialCompleteScreen(game, result.isSuccess()));
+            } else {
+                if (result.isSuccess()) {
+                    if (missionTwo) game.awardMission2Completion(result.getReward());
+                    else if (missionThree) game.awardMission3Completion(result.getReward());
+                    else game.awardTalambanCompletion(result.getReward());
+                }
+                game.setScreen(new MissionResultScreen(game, result, missionThree ? 3 : missionTwo ? 2 : 1,
+                        missionTwo ? traffic.getClearedCount() : missionThree ? resources.getCompleted() : 0,
+                        missionTwo ? traffic.getTotalCount() : missionThree ? resources.getTotal() : 0));
+            }
             dispose();
             return;
         }
@@ -513,6 +599,8 @@ public class TalambanGameScreen extends ScreenAdapter {
         mapRenderer.setView(camera);
         mapRenderer.render();
         drawFlood();
+        if (missionTwo) drawTrafficMarkers();
+        if (missionThree) drawResourceMarkers();
 
         shapes.setProjectionMatrix(camera.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
@@ -555,6 +643,13 @@ public class TalambanGameScreen extends ScreenAdapter {
 
         drawCleanupMarkers();
         drawVolunteerMarkers();
+        if (tutorial && !tutorialWalked) {
+            shapes.begin(ShapeRenderer.ShapeType.Line);
+            shapes.setColor(Color.YELLOW);
+            shapes.rect(tutorialCheckpoint.x, tutorialCheckpoint.y,
+                    tutorialCheckpoint.width, tutorialCheckpoint.height);
+            shapes.end();
+        }
 
         if (floodDebug) {
             shapes.begin(ShapeRenderer.ShapeType.Line);
@@ -581,7 +676,16 @@ public class TalambanGameScreen extends ScreenAdapter {
         batch.begin();
         font.setColor(Color.WHITE);
         float top = Gdx.graphics.getHeight() - 18f;
-        font.draw(batch, "MISSION 1: TALAMBAN | B Boat | E Rescue | U Unload | C Clean | P Barrier | H Repair | R Retry | ESC Menu", 14f, top);
+        font.draw(batch, tutorial
+                ? "TUTORIAL | WASD Move | B Boat | E Rescue | U Unload | C Clean | P Barrier | H Repair | R Retry"
+                : missionTwo ? "MISSION 2: BANILAD / COLON | T Clear road | B Boat | E Rescue | U Unload | C Clean | R Retry"
+                : missionThree ? "MISSION 3: A.S. FORTUNA | J Pick Supplies | K Deliver | P Portable Barrier | C Clean | R Retry"
+                : "MISSION 1: TALAMBAN | B Boat | E Rescue | U Unload | C Clean | P Barrier | H Repair | R Retry | ESC Menu", 14f, top);
+        if (tutorial) {
+            font.setColor(Color.YELLOW);
+            font.draw(batch, tutorialInstruction(), 14f, top - 245f);
+            font.setColor(Color.WHITE);
+        }
         font.draw(batch, "Evacuated: " + rescue.getEvacuatedCount() + "/" + rescue.getCivilianCount()
             + "  |  " + (rescue.isComplete() ? "All civilians safe!" : rescue.getMessage()), 14f, top - 22f);
         font.draw(batch, "Boat HP " + (int)boat.getHealth() + "/" + (int)boat.getMaxHealth()
@@ -593,8 +697,17 @@ public class TalambanGameScreen extends ScreenAdapter {
                 + " | Flood: " + (int)(flood.getDepth() * 100f) + "% | Cleanup: "
                 + flood.getFinishedTasks() + "/" + flood.getTotalTasks()
                 + " | Garbage cleaners: " + flood.getCleaners(), 14f, top - 88f);
-        font.draw(batch, flood.getMessage() + "  |  Cyan grates = drains, orange circles = garbage", 14f, top - 110f);
+        font.draw(batch, missionTwo
+                ? traffic.getMessage() + " | Routes: " + traffic.getClearedCount() + "/" + traffic.getTotalCount()
+                : missionThree ? "Supplies " + resources.getCarrying() + "/2 | Sectors "
+                    + resources.getCompleted() + "/" + resources.getTotal() + " | " + resources.getMessage()
+                : flood.getMessage() + "  |  Cyan grates = drains, orange circles = garbage", 14f, top - 110f);
         font.draw(batch, flood.getBarrierMessage(), 14f, top - 132f);
+        if (missionThree) {
+            font.setColor(Color.YELLOW);
+            font.draw(batch, "RESCUE FIRST > PLACE 2 BARRIERS PER DRAIN > REMOVE TRASH > UNCLOG DRAIN", 14f, top - 224f);
+            font.setColor(Color.WHITE);
+        }
         font.draw(batch, boatMessage, 14f, top - 154f);
         font.setColor(flashFlood.isActive() ? Color.SCARLET : Color.WHITE);
         font.draw(batch, flashFlood.getMessage() + " | " + abilityMessage, 14f, top - 176f);
@@ -608,7 +721,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             font.draw(batch, "Passengers aboard: dock at the evacuation gate, then press U.", 14f, top - 240f);
         }
         // Mission progress stays visible while playing.
-        float objectiveY = top - 268f;
+        float objectiveY = top - 280f;
         for (MissionObjective objective : mission.getObjectives()) {
             font.setColor(objective.isDone() ? Color.GREEN : Color.WHITE);
             String prefix = objective.isDone() ? "[DONE] " : "[ ] ";
@@ -617,6 +730,54 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         font.setColor(Color.WHITE);
         batch.end();
+    }
+
+    private String tutorialInstruction() {
+        if (!tutorialWalked) return "STEP 1: Use WASD to reach the marked training checkpoint inside the yard.";
+        if (!tutorialLaunched) return "STEP 2: Stand at the evacuation gate and press B to launch the boat.";
+        if (!rescue.isComplete()) return "STEP 3: Sail to both civilians, press E, return to dock, then press U.";
+        if (!tutorialBarrier) return "STEP 4: Move near the orange barrier spot and press P.";
+        if (!tutorialRepaired) return "STEP 5: Press H to repair the practice boat.";
+        if (!flood.allClean()) return "STEP 6: Press C near trash, then hold C by the cyan drain.";
+        return "TRAINING COMPLETE: Wait for the floodwater to recede.";
+    }
+
+    private void drawResourceMarkers() {
+        // Yellow depots give limited supplies; colored circles show relief sectors.
+        shapes.setProjectionMatrix(camera.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        for (ResourceController.SupplyStation station : resources.getStations()) {
+            shapes.setColor(station.stock > 0 ? Color.GOLD : Color.GRAY);
+            shapes.rect(station.position.x - 20, station.position.y - 20, 40, 40);
+        }
+        for (ResourceController.EmergencyZone zone : resources.getZones()) {
+            shapes.setColor(zone.finished() ? Color.GREEN
+                    : zone.priority == 1 ? Color.SCARLET : Color.CYAN);
+            shapes.circle(zone.position.x, zone.position.y, 22);
+            shapes.setColor(Color.DARK_GRAY);
+            shapes.circle(zone.position.x, zone.position.y, 8);
+        }
+        shapes.end();
+    }
+
+    private void drawTrafficMarkers() {
+        // Amber barriers block boats until T clears the route.
+        shapes.setProjectionMatrix(camera.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        for (TrafficObstacle obstacle : traffic.getObstacles()) {
+            Rectangle area = obstacle.getBounds();
+            if (obstacle.isCleared()) {
+                shapes.setColor(0.13f, 0.80f, 0.34f, 0.75f);
+                shapes.rect(area.x, area.y, area.width, 5f);
+            } else {
+                shapes.setColor(Color.valueOf("F1A53B"));
+                shapes.rect(area.x, area.y, area.width, area.height);
+                shapes.setColor(Color.valueOf("26262E"));
+                for (int i = 0; i < 3; i++)
+                    shapes.rect(area.x + 8 + i*19, area.y + 4f, 9f, area.height - 8f);
+            }
+        }
+        shapes.end();
     }
 
     private void drawCleanupMarkers() {
@@ -672,13 +833,26 @@ public class TalambanGameScreen extends ScreenAdapter {
         shapes.setProjectionMatrix(camera.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.10f, 0.49f, 0.82f, 0.13f + 0.28f * depth);
-        // Leave the playground dry.
-        shapes.rect(0f, top, mapWidth, mapHeight - top);
-        shapes.rect(0f, 0f, mapWidth, bottom);
-        shapes.rect(0f, bottom, left, top - bottom);
-        shapes.rect(right, bottom, mapWidth-right, top-bottom);
-        shapes.setColor(0.05f, 0.24f, 0.60f, 0.08f * depth);
-        for (Rectangle zone : flood.getHeavyZones()) shapes.rect(zone.x, zone.y, zone.width, zone.height);
+        if (missionThree) {
+            // Don't paint water inside the dry pocket formed by two barriers.
+            final float tile = 32f;
+            for (float y = 0f; y < mapHeight; y += tile) {
+                for (float x = 0f; x < mapWidth; x += tile) {
+                    float local = flood.getLocalDepth(x + tile/2f, y + tile/2f);
+                    if (local <= FloodSystem.BOAT_DEPTH) continue;
+                    shapes.setColor(0.10f, 0.49f, 0.82f, 0.13f + 0.28f * Math.min(1f, local));
+                    shapes.rect(x, y, Math.min(tile, mapWidth-x), Math.min(tile, mapHeight-y));
+                }
+            }
+        } else {
+            // Leave the playground dry.
+            shapes.rect(0f, top, mapWidth, mapHeight - top);
+            shapes.rect(0f, 0f, mapWidth, bottom);
+            shapes.rect(0f, bottom, left, top - bottom);
+            shapes.rect(right, bottom, mapWidth-right, top-bottom);
+            shapes.setColor(0.05f, 0.24f, 0.60f, 0.08f * depth);
+            for (Rectangle zone : flood.getHeavyZones()) shapes.rect(zone.x, zone.y, zone.width, zone.height);
+        }
         shapes.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }

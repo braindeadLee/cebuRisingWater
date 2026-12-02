@@ -16,6 +16,8 @@ import com.risingwaters.mission.MissionResult;
 public final class MissionResultScreen extends ScreenAdapter {
     private final CebuRisingWatersGame game;
     private final MissionResult result;
+    private final int missionNumber;
+    private final int routesCleared, routesTotal;
     private final OrthographicCamera camera = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(960, 600, camera);
     private final SpriteBatch batch = new SpriteBatch();
@@ -23,8 +25,16 @@ public final class MissionResultScreen extends ScreenAdapter {
     private final BitmapFont font = new BitmapFont();
 
     public MissionResultScreen(CebuRisingWatersGame game, MissionResult result) {
+        this(game, result, 1, 0, 0);
+    }
+
+    public MissionResultScreen(CebuRisingWatersGame game, MissionResult result,
+            int missionNumber, int routesCleared, int routesTotal) {
         this.game = game;
         this.result = result;
+        this.missionNumber = missionNumber;
+        this.routesCleared = routesCleared;
+        this.routesTotal = routesTotal;
         font.getData().setScale(1.6f);
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }
@@ -32,7 +42,9 @@ public final class MissionResultScreen extends ScreenAdapter {
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
-            game.setScreen(new TalambanGameScreen(game));
+            game.setScreen(missionNumber == 2 ? new BaniladColonGameScreen(game)
+                    : missionNumber == 3 ? new FortunaGameScreen(game)
+                    : new TalambanGameScreen(game));
             dispose();
             return;
         }
@@ -65,12 +77,15 @@ public final class MissionResultScreen extends ScreenAdapter {
         font.setColor(result.isSuccess() ? Color.valueOf("83E4B1") : Color.valueOf("F7A7A1"));
         draw(result.isSuccess() ? "MISSION COMPLETE" : "MISSION FAILED", 120, 488);
         font.setColor(Color.WHITE);
-        draw("MISSION 1 - TALAMBAN", 120, 450);
+        draw(missionNumber == 3 ? "MISSION 3 - A.S. FORTUNA"
+                : missionNumber == 2 ? "MISSION 2 - BANILAD / COLON" : "MISSION 1 - TALAMBAN", 120, 450);
         draw(result.getReason(), 120, 416);
         draw("Civilians evacuated: " + result.getRescued() + "/" + result.getCivilians(), 120, 370);
         draw("Garbage cleared: " + result.getGarbageCleared() + "/" + result.getTotalGarbage(), 120, 340);
         draw("Drainage cleared: " + result.getDrainsCleared() + "/" + result.getTotalDrains(), 120, 310);
-        draw("Barriers placed: " + result.getBarriersPlaced(), 120, 280);
+        draw(missionNumber == 2 ? "Emergency routes opened: " + routesCleared + "/" + routesTotal
+                : missionNumber == 3 ? "Relief sectors secured: " + routesCleared + "/" + routesTotal
+                : "Barriers placed: " + result.getBarriersPlaced(), 120, 280);
         draw("Boat HP: " + result.getBoatHealth() + "  |  Player HP: " + result.getPlayerHealth(), 120, 250);
         draw("Repair kits used: " + result.getKitsUsed() + "  |  Cleaners used: " + result.getCleanersUsed(), 120, 220);
         int minutes = (int) result.getSeconds() / 60;

@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="32" height="24" tilewidth="48" tileheight="48" infinite="0" nextlayerid="30" nextobjectid="120">
+  <imagelayer id="1" name="BackgroundArt" width="1536" height="1152">
+    <image source="Tutorial.png" width="1536" height="1152" />
+  </imagelayer>
+  <objectgroup id="2" name="BuildingCollisions" visible="1">
+    <object id="1" name="training_center" x="565" y="150" width="337" height="145" />
+    <object id="2" name="left_house" x="190" y="310" width="250" height="160" />
+    <object id="3" name="right_house" x="1130" y="310" width="225" height="180" />
+    <object id="4" name="central_park" x="560" y="480" width="385" height="165" />
+    <object id="5" name="lower_houses" x="600" y="790" width="480" height="120" />
+    <object id="6" name="waterside_stall" x="0" y="630" width="90" height="260" />
+    <object id="7" name="north_west_shop" x="300" y="70" width="155" height="115" />
+    <object id="8" name="north_east_house" x="1140" y="100" width="200" height="128" />
+  </objectgroup>
+  <objectgroup id="3" name="EvacuationFence" visible="1" />
+  <objectgroup id="4" name="EvacuationZone" visible="1">
+    <object id="9" name="safe-training-yard" x="472" y="122" width="548" height="325" />
+  </objectgroup>
+  <objectgroup id="5" name="EvacuationGate" visible="1">
+    <object id="10" name="evacuation-gate" x="885" y="345" width="225" height="240" />
+  </objectgroup>
+  <objectgroup id="6" name="BoatUnloadZone" visible="1">
+    <object id="11" name="training-dock" x="995" y="500" width="195" height="175" />
+  </objectgroup>
+  <objectgroup id="7" name="PlayerSpawn" visible="1">
+    <object id="12" name="player-start" x="773" y="365">
+      <point />
+    </object>
+  </objectgroup>
+  <objectgroup id="8" name="BoatSpawn" visible="1">
+    <object id="13" name="boat-start" x="1060" y="550">
+      <point />
+    </object>
+  </objectgroup>
+  <objectgroup id="9" name="Civilians" visible="1">
+    <object id="15" name="training-civilian-1" x="560" y="720">
+      <point />
+      <properties>
+        <property name="requiresBoat" type="bool" value="true" />
+      </properties>
+    </object>
+    <object id="16" name="training-civilian-2" x="1080" y="710">
+      <point />
+      <properties>
+        <property name="requiresBoat" type="bool" value="true" />
+      </properties>
+    </object>
+  </objectgroup>
+  <objectgroup id="10" name="Garbage" visible="1">
+    <object id="17" name="training-trash" x="1130" y="790">
+      <point />
+    </object>
+  </objectgroup>
+  <objectgroup id="11" name="Drainage" visible="1">
+    <object id="18" name="training-drain" x="1085" y="545">
+      <point />
+      <properties>
+        <property name="clogged" type="bool" value="true" />
+        <property name="cleaningTime" type="float" value="3.0" />
+        <property name="floodReduction" type="float" value="0.5" />
+      </properties>
+    </object>
+  </objectgroup>
+  <objectgroup id="12" name="BarrierSpots" visible="1">
+    <object id="19" name="training-barrier" x="1040" y="690">
+      <point />
+    </object>
+  </objectgroup>
+  <objectgroup id="13" name="HeavyFloodZones" visible="1" />
+  <objectgroup id="14" name="TutorialCheckpoint" visible="1">
+    <object id="14" name="walk-here" x="915" y="365" width="85" height="70" />
+  </objectgroup>
+</map>

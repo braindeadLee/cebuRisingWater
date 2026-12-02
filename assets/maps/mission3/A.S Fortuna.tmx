@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="36" tilewidth="48" tileheight="48" infinite="0" nextlayerid="36" nextobjectid="1062">
+ <imagelayer id="1" name="BackgroundArt">
+  <image source="A.S Fortuna.png" width="2880" height="1728"/>
+ </imagelayer>
+ <objectgroup id="2" name="BuildingCollisions" visible="0">
+  <object id="1011" name="hospital-building" x="105" y="164" width="448" height="280"/>
+  <object id="1012" name="northwest-homes" x="881.458" y="70.5728" width="595.63" height="159.437"/>
+  <object id="1013" name="north-center" x="1557.82" y="113.69" width="333.077" height="131.31"/>
+  <object id="1014" name="station-north" x="2036" y="72" width="665" height="330"/>
+  <object id="1015" name="west-market" x="93.8448" y="661.845" width="523" height="256"/>
+  <object id="1016" name="west-mall" x="103.845" y="1248.84" width="457.174" height="317.165"/>
+  <object id="1017" name="west-lower-homes" x="88.9904" y="991.835" width="502.01" height="149.465"/>
+  <object id="1018" name="upper-mid-left" x="732.136" y="314.573" width="578" height="231"/>
+  <object id="1019" name="upper-mid-right" x="1440" y="339.699" width="466.874" height="208.301"/>
+  <object id="1020" name="mid-left-homes" x="721" y="645" width="509.893" height="176.32"/>
+  <object id="1021" name="central-park" x="1320" y="648.146" width="456.174" height="351"/>
+  <object id="1022" name="mid-east-shops" x="1891.17" y="656.99" width="342.554" height="223.019"/>
+  <object id="1023" name="far-east-homes" x="2350.84" y="868.866" width="353.883" height="144.668"/>
+  <object id="1024" name="lower-mid-left" x="738" y="913" width="489.747" height="192.747"/>
+  <object id="1025" name="lower-mid-center" x="1318" y="1068.27" width="463" height="169.766"/>
+  <object id="1026" name="lower-east" x="1892.32" y="982.126" width="353.136" height="168.339"/>
+  <object id="1027" name="far-east-lower" x="2374.84" y="1077.08" width="351.165" height="143.931"/>
+  <object id="1028" name="south-left-homes" x="858.351" y="1461" width="395.377" height="153.203"/>
+  <object id="1029" name="south-center-homes" x="1341.84" y="1305.47" width="435.329" height="265"/>
+  <object id="1030" name="city-hall" x="1912.75" y="1289.84" width="515" height="284.757"/>
+  <object id="1031" name="southern-east" x="2476.89" y="1299.84" width="243.981" height="272.193"/>
+  <object id="1060" name="far-east-homes" x="2353.42" y="641.264" width="400" height="144.668"/>
+  <object id="1061" name="south-left-homes" x="855.718" y="1187.97" width="395.377" height="153.203"/>
+ </objectgroup>
+ <objectgroup id="3" name="EvacuationFence" visible="0">
+  <object id="1001" name="hospital-west-wall" x="43" y="55" width="22" height="517"/>
+  <object id="1002" name="hospital-north-wall" x="44" y="51" width="551" height="22"/>
+  <object id="1003" name="hospital-east-wall" x="578" y="50" width="22" height="520"/>
+  <object id="1004" name="hospital-south-left" x="45" y="550" width="270" height="21"/>
+  <object id="1005" name="hospital-south-right" x="467" y="550" width="132" height="21"/>
+ </objectgroup>
+ <objectgroup id="4" name="EvacuationZone" visible="0">
+  <object id="1006" name="hospital-safe" x="67" y="76" width="508" height="472"/>
+ </objectgroup>
+ <objectgroup id="5" name="EvacuationGate" visible="0">
+  <object id="1007" name="hospital-gate" x="307" y="482" width="169" height="144"/>
+ </objectgroup>
+ <objectgroup id="6" name="BoatUnloadZone" visible="0">
+  <object id="1008" name="hospital-unload" x="240.874" y="498" width="309.098" height="180"/>
+ </objectgroup>
+ <objectgroup id="7" name="PlayerSpawn" visible="0">
+  <object id="1009" name="player-start" x="376" y="514">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="BoatSpawn" visible="0">
+  <object id="1010" name="boat-launch" x="377" y="610">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="9" name="Civilians" visible="0">
+  <object id="1032" name="civilian_01" x="655" y="610">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1033" name="civilian_02" x="1430" y="595">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1034" name="civilian_03" x="1900" y="593">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1035" name="civilian_04" x="2490" y="550">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1036" name="civilian_05" x="660" y="1110">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1037" name="civilian_06" x="1870" y="1235">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1038" name="civilian_07" x="1880" y="1360">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1039" name="civilian_08" x="2350" y="1070.09">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1040" name="civilian_09" x="1040" y="1548">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1041" name="civilian_10" x="1860" y="1100">
+   <properties>
+    <property name="requiresBoat" type="bool" value="true"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="10" name="Garbage">
+  <object id="1042" name="garbage_01" x="1080" y="617">
+   <point/>
+  </object>
+  <object id="1043" name="garbage_02" x="1875" y="1005">
+   <point/>
+  </object>
+  <object id="1044" name="garbage_03" x="2200" y="918">
+   <point/>
+  </object>
+  <object id="1045" name="garbage_04" x="1310" y="1555">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="11" name="Drainage" visible="0">
+  <object id="1046" name="drain_01" x="1125" y="641">
+   <properties>
+    <property name="cleaningTime" type="float" value="4"/>
+    <property name="clogged" type="bool" value="true"/>
+    <property name="floodReduction" type="float" value="0.2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1047" name="drain_02" x="1895" y="1037">
+   <properties>
+    <property name="cleaningTime" type="float" value="4"/>
+    <property name="clogged" type="bool" value="true"/>
+    <property name="floodReduction" type="float" value="0.2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1048" name="drain_03" x="2240" y="919">
+   <properties>
+    <property name="cleaningTime" type="float" value="4"/>
+    <property name="clogged" type="bool" value="true"/>
+    <property name="floodReduction" type="float" value="0.2"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="12" name="BarrierSpots" visible="0">
+  <object id="1049" name="drain-approach-1" x="1136.99" y="622.038">
+   <point/>
+  </object>
+  <object id="1050" name="drain-approach-2" x="1820" y="1044">
+   <point/>
+  </object>
+  <object id="1051" name="drain-approach-3" x="2190" y="910">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="13" name="HeavyFloodZones" visible="0">
+  <object id="1052" name="deep-zone-1" x="943" y="543" width="355" height="153"/>
+  <object id="1053" name="deep-zone-2" x="1704" y="939" width="338" height="174"/>
+  <object id="1054" name="deep-zone-3" x="2300" y="942" width="360" height="180"/>
+ </objectgroup>
+ <objectgroup id="14" name="TrafficRoutes" visible="0"/>
+ <objectgroup id="15" name="LandslideZones" visible="0"/>
+ <objectgroup id="30" name="SupplyStations">
+  <object id="1055" name="west-response-depot" x="725" y="605">
+   <properties>
+    <property name="label" value="West response depot"/>
+    <property name="stock" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1056" name="east-field-supplies" x="1900" y="616">
+   <properties>
+    <property name="label" value="East field station"/>
+    <property name="stock" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="31" name="EmergencyZones" visible="0">
+  <object id="1057" name="emergency-zone-1" x="950" y="1185">
+   <properties>
+    <property name="cost" type="int" value="2"/>
+    <property name="label" value="Residential rescue sector"/>
+    <property name="priority" type="int" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1058" name="emergency-zone-2" x="1890" y="1094">
+   <properties>
+    <property name="cost" type="int" value="2"/>
+    <property name="label" value="City hall access sector"/>
+    <property name="priority" type="int" value="2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="1059" name="emergency-zone-3" x="2509" y="1470">
+   <properties>
+    <property name="cost" type="int" value="1"/>
+    <property name="label" value="Eastern relief sector"/>
+    <property name="priority" type="int" value="3"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+</map>

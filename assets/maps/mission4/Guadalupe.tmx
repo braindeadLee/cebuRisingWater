@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="70" height="42" tilewidth="48" tileheight="48" infinite="0" nextlayerid="30" nextobjectid="120">
+  <imagelayer id="1" name="BackgroundArt" width="3360" height="2016">
+    <image source="Guadalupe.png" width="3360" height="2016" />
+  </imagelayer>
+  <objectgroup id="2" name="BuildingCollisions" visible="1" />
+  <objectgroup id="3" name="EvacuationFence" visible="1" />
+  <objectgroup id="4" name="EvacuationZone" visible="1" />
+  <objectgroup id="5" name="EvacuationGate" visible="1" />
+  <objectgroup id="6" name="BoatUnloadZone" visible="1" />
+  <objectgroup id="7" name="PlayerSpawn" visible="1" />
+  <objectgroup id="8" name="BoatSpawn" visible="1" />
+  <objectgroup id="9" name="Civilians" visible="1" />
+  <objectgroup id="10" name="Garbage" visible="1" />
+  <objectgroup id="11" name="Drainage" visible="1" />
+  <objectgroup id="12" name="BarrierSpots" visible="1" />
+  <objectgroup id="13" name="HeavyFloodZones" visible="1" />
+  <objectgroup id="14" name="TrafficRoutes" visible="1" />
+  <objectgroup id="15" name="LandslideZones" visible="1" />
+</map>

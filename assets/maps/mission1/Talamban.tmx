@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="24" tilewidth="48" tileheight="48" infinite="0" nextlayerid="14" nextobjectid="50">
  <imagelayer id="1" name="CityBackground">
-  <image source="mission1_talamban_city.png" width="1920" height="1152" />
+  <image source="Talamban.png" width="1920" height="1152" />
  </imagelayer>
  <objectgroup id="2" name="BuildingCollisions">
   <object id="1" name="north_houses" x="737.225" y="9.794" width="324.976" height="179.962" />
