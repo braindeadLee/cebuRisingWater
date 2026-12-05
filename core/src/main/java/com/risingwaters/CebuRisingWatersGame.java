@@ -38,10 +38,14 @@ public class CebuRisingWatersGame extends Game {
 
     public int getFunds() { return funds; }
     public Shop getShop() { return shop; }
+    // Only the three implemented missions are selectable in the presentation build.
     public boolean isMissionUnlocked(int mission) {
         return (mission == 1 && tutorialCompleted) || (mission == 2 && talambanRewardClaimed)
-                || (mission == 3 && mission2Completed) || (mission == 4 && mission3Completed);
+                || (mission == 3 && mission2Completed);
     }
+
+    // Retain the saved completion flag for Guadalupe when development resumes.
+    public boolean isMission3Completed() { return mission3Completed; }
 
     public boolean buyUpgrade(int type) {
         int cost = shop.getCost(type);

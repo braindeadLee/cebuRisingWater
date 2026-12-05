@@ -75,15 +75,15 @@ public final class MissionSelectScreen extends ScreenAdapter {
         font.draw(batch, game.isMissionUnlocked(3)
                 ? "3. A.S. Fortuna - Rising Pressure [PLAY: press 3]"
                 : "3. A.S. Fortuna - Rising Pressure (locked)", 112, 293);
-        font.draw(batch, game.isMissionUnlocked(4)
-                ? "4. Guadalupe - Unlocked (coming in Milestone 14)"
-                : "4. Guadalupe - Locked: finish A.S. Fortuna", 112, 224);
+        font.draw(batch, game.isMission3Completed()
+                ? "4. Guadalupe - Not included in this presentation build"
+                : "4. Guadalupe - Development paused", 112, 224);
         font.setColor(Color.valueOf("F4DD92"));
         font.draw(batch, game.isMissionUnlocked(2)
                 ? "Mission 2 ready: T clears traffic obstacles; rescue and restore access"
                 : "Finish Talamban to unlock Mission 2", 112, 323);
         font.setColor(Color.LIGHT_GRAY);
-        font.draw(batch, "Mission 3: J collect, K deliver supplies. Mission 4 arrives next.", 112, 170);
+        font.draw(batch, "Mission 3: J collect, K deliver relief supplies.", 112, 170);
         font.draw(batch, "ESC: Main menu", 112, 107);
         batch.end();
     }

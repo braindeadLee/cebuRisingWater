@@ -1,147 +1,147 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="24" tilewidth="48" tileheight="48" infinite="0" nextlayerid="14" nextobjectid="50">
  <imagelayer id="1" name="CityBackground">
-  <image source="Talamban.png" width="1920" height="1152" />
+  <image source="Talamban.png" width="1920" height="1152"/>
  </imagelayer>
  <objectgroup id="2" name="BuildingCollisions">
-  <object id="1" name="north_houses" x="737.225" y="9.794" width="324.976" height="179.962" />
-  <object id="2" name="northwest_homes" x="1235.74" y="131.696" width="115.981" height="110.181" />
-  <object id="3" name="northeast_homes" x="1461.79" y="12.242" width="287.215" height="168.374" />
-  <object id="4" name="north_top_small_homes" x="1460.24" y="289.573" width="215.1" height="102.871" />
-  <object id="5" name="north_247_shop" x="1205.74" y="236.276" width="141.244" height="130.993" />
-  <object id="6" name="upper_middle_homes" x="686.699" y="295.779" width="369.761" height="118.011" />
-  <object id="7" name="west_mid_homes" x="125.167" y="506.831" width="318.794" height="173.841" />
-  <object id="8" name="center_mid_homes" x="553.493" y="509.279" width="312.344" height="173.841" />
-  <object id="10" name="right_mid_homes" x="1365.5" y="477.45" width="344.498" height="175.065" />
-  <object id="11" name="lower_center_homes" x="512.153" y="790.852" width="359.426" height="165.271" />
-  <object id="12" name="lower_right_homes" x="971.483" y="845.749" width="436.364" height="142.204" />
-  <object id="13" name="lower_right_apartment" x="1519.71" y="754.574" width="215.407" height="249.985" />
-  <object id="14" name="east_canal" x="1759.23" y="26.933" width="136.651" height="1066.3" />
-  <object id="15" name="southwest_house_a" x="94.163" y="794.525" width="326.124" height="143.235" />
-  <object id="16" name="southwest_house_b" x="105.646" y="941.433" width="129.282" height="110.544" />
-  <object id="17" name="southwest_curve_home" x="324.976" y="1049.7" width="182.909" height="98.629" />
-  <object id="18" name="south_center_home" x="660.287" y="1040.6" width="206.699" height="107.732" />
-  <object id="19" name="northwest_evac_obstacles" x="189.027" y="181.513" width="238.15" height="117.974" />
-  <object id="20" name="evac_tents" x="304.045" y="314.155" width="114.651" height="65.3563" />
+  <object id="1" name="north_houses" x="737.225" y="9.794" width="324.976" height="179.962"/>
+  <object id="2" name="northwest_homes" x="1235.74" y="131.696" width="115.981" height="110.181"/>
+  <object id="3" name="northeast_homes" x="1461.79" y="12.242" width="287.215" height="168.374"/>
+  <object id="4" name="north_top_small_homes" x="1460.24" y="289.573" width="215.1" height="102.871"/>
+  <object id="5" name="north_247_shop" x="1205.74" y="236.276" width="141.244" height="130.993"/>
+  <object id="6" name="upper_middle_homes" x="686.699" y="295.779" width="369.761" height="118.011"/>
+  <object id="7" name="west_mid_homes" x="125.167" y="506.831" width="318.794" height="173.841"/>
+  <object id="8" name="center_mid_homes" x="553.493" y="509.279" width="312.344" height="173.841"/>
+  <object id="10" name="right_mid_homes" x="1365.5" y="477.45" width="344.498" height="175.065"/>
+  <object id="11" name="lower_center_homes" x="512.153" y="790.852" width="359.426" height="165.271"/>
+  <object id="12" name="lower_right_homes" x="971.483" y="845.749" width="436.364" height="142.204"/>
+  <object id="13" name="lower_right_apartment" x="1519.71" y="754.574" width="215.407" height="249.985"/>
+  <object id="14" name="east_canal" x="1759.23" y="26.933" width="136.651" height="1066.3"/>
+  <object id="15" name="southwest_house_a" x="94.163" y="794.525" width="326.124" height="143.235"/>
+  <object id="16" name="southwest_house_b" x="105.646" y="941.433" width="129.282" height="110.544"/>
+  <object id="17" name="southwest_curve_home" x="324.976" y="1049.7" width="182.909" height="98.629"/>
+  <object id="18" name="south_center_home" x="660.287" y="1040.6" width="206.699" height="107.732"/>
+  <object id="19" name="northwest_evac_obstacles" x="189.027" y="181.513" width="238.15" height="117.974"/>
+  <object id="20" name="evac_tents" x="304.045" y="314.155" width="114.651" height="65.3563"/>
  </objectgroup>
- <objectgroup id="3" name="EvacuationFence" visible="0">
-  <object id="21" name="evac_north_left" x="20.67" y="66.108" width="276.746" height="26.933" />
-  <object id="22" name="evac_north_right" x="404.211" y="66.108" width="160.766" height="26.933" />
-  <object id="23" name="evac_left" x="19.522" y="68.557" width="20.67" height="348.905" />
-  <object id="24" name="evac_right" x="545.455" y="75.902" width="20.67" height="340.336" />
-  <object id="25" name="evac_south" x="20.67" y="400.323" width="544.306" height="26.933" />
+ <objectgroup id="3" name="EvacuationFence">
+  <object id="21" name="evac_north_left" x="20.67" y="66.108" width="276.746" height="26.933"/>
+  <object id="22" name="evac_north_right" x="404.211" y="66.108" width="160.766" height="26.933"/>
+  <object id="23" name="evac_left" x="19.522" y="68.557" width="20.67" height="348.905"/>
+  <object id="24" name="evac_right" x="545.455" y="75.902" width="20.67" height="340.336"/>
+  <object id="25" name="evac_south" x="20.67" y="400.323" width="544.306" height="26.933"/>
  </objectgroup>
- <objectgroup id="4" name="EvacuationGate" visible="0" offsetx="0.666667" offsety="1.33333">
-  <object id="27" name="evacuation_gate" x="227.158" y="349.394" width="96.459" height="115.078" />
+ <objectgroup id="4" name="EvacuationGate" offsetx="0.666667" offsety="1.33333">
+  <object id="27" name="evacuation_gate" x="227.158" y="349.394" width="96.459" height="115.078"/>
  </objectgroup>
  <objectgroup id="5" name="BoatUnloadZone" offsetx="-5.68434e-14" offsety="1.33333">
-  <object id="28" name="boat_unload" x="200.455" y="372" width="152.608" height="100.23" />
+  <object id="28" name="boat_unload" x="200.455" y="372" width="152.608" height="100.23"/>
  </objectgroup>
- <objectgroup id="6" name="PlayerSpawn" visible="0" offsetx="2" offsety="0.666667">
+ <objectgroup id="6" name="PlayerSpawn" offsetx="2" offsety="0.666667">
   <object id="29" name="player-start" x="252.536" y="385.453">
-   <point />
+   <point/>
   </object>
  </objectgroup>
- <objectgroup id="7" name="BoatSpawn" visible="0" offsetx="0" offsety="5.68434e-14">
+ <objectgroup id="7" name="BoatSpawn" offsetx="0" offsety="5.68434e-14">
   <object id="30" name="boat_start" x="277.981" y="445.387">
-   <point />
+   <point/>
   </object>
  </objectgroup>
  <objectgroup id="8" name="Civilians">
   <object id="31" name="civilian_01" x="610.909" y="418.687">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="32" name="civilian_02" x="1113.8" y="273.05">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="33" name="civilian_03" x="1377.99" y="437.05">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="34" name="civilian_04" x="1731.67" y="428.48">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="35" name="civilian_05" x="112.746" y="735.52">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="36" name="civilian_06" x="715.254" y="1007.11">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="37" name="civilian_07" x="1349.28" y="763.919">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="38" name="civilian_08" x="1461.82" y="1058.96">
    <properties>
-    <property name="requiresBoat" type="bool" value="true" />
-    <property name="rescued" type="bool" value="false" />
+    <property name="requiresBoat" type="bool" value="true"/>
+    <property name="rescued" type="bool" value="false"/>
    </properties>
-   <point />
+   <point/>
   </object>
  </objectgroup>
- <objectgroup id="9" name="EvacuationZone" visible="0">
-  <object id="26" name="evacuation_01" x="40.191" y="94.266" width="504.115" height="304.833" />
+ <objectgroup id="9" name="EvacuationZone">
+  <object id="26" name="evacuation_01" x="40.191" y="94.266" width="504.115" height="304.833"/>
  </objectgroup>
- <objectgroup id="10" name="Garbage" visible="0">
+ <objectgroup id="10" name="Garbage">
   <object id="39" name="garbage_01" x="640.766" y="450.516">
-   <point />
+   <point/>
   </object>
   <object id="40" name="garbage_02" x="1413.77" y="766.35">
-   <point />
+   <point/>
   </object>
   <object id="41" name="garbage_03" x="934.737" y="741.883">
-   <point />
+   <point/>
   </object>
   <object id="42" name="garbage_04" x="1446.89" y="1052.84">
-   <point />
+   <point/>
   </object>
  </objectgroup>
- <objectgroup id="11" name="Drainage" visible="0">
+ <objectgroup id="11" name="Drainage">
   <object id="43" name="drain_01" x="614.354" y="465.207">
    <properties>
-    <property name="cleaningTime" type="float" value="5" />
-    <property name="clogged" type="bool" value="true" />
-    <property name="floodReduction" type="float" value="0.2" />
+    <property name="cleaningTime" type="float" value="5"/>
+    <property name="clogged" type="bool" value="true"/>
+    <property name="floodReduction" type="float" value="0.2"/>
    </properties>
-   <point />
+   <point/>
   </object>
   <object id="44" name="drain_02" x="1360.77" y="755.35">
    <properties>
-    <property name="cleaningTime" type="float" value="5" />
-    <property name="clogged" type="bool" value="true" />
-    <property name="floodReduction" type="float" value="0.2" />
+    <property name="cleaningTime" type="float" value="5"/>
+    <property name="clogged" type="bool" value="true"/>
+    <property name="floodReduction" type="float" value="0.2"/>
    </properties>
-   <point />
+   <point/>
   </object>
  </objectgroup>
  <objectgroup id="13" name="HeavyFloodZones" visible="0">
-  <object id="48" name="heavy_north_street" x="1050" y="345" width="200" height="90" />
-  <object id="49" name="heavy_east_street" x="1530" y="520" width="180" height="80" />
+  <object id="48" name="heavy_north_street" x="1050" y="345" width="200" height="90"/>
+  <object id="49" name="heavy_east_street" x="1530" y="520" width="180" height="80"/>
  </objectgroup>
 </map>

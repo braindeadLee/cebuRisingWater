@@ -708,7 +708,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         font.draw(batch, flood.getBarrierMessage(), 14f, top - 132f);
         if (missionThree) {
             font.setColor(Color.YELLOW);
-            font.draw(batch, "RESCUE FIRST > PLACE 2 BARRIERS PER DRAIN > REMOVE TRASH > UNCLOG DRAIN", 14f, top - 224f);
+            font.draw(batch, "RESCUE > 2 UPSTREAM BARRIERS PER DRAIN > CLEAR BLOCKAGE > UNCLOG", 14f, top - 224f);
             font.setColor(Color.WHITE);
         }
         font.draw(batch, boatMessage, 14f, top - 154f);
@@ -739,9 +739,9 @@ public class TalambanGameScreen extends ScreenAdapter {
         if (!tutorialWalked) return "STEP 1: Use WASD to reach the marked training checkpoint inside the yard.";
         if (!tutorialLaunched) return "STEP 2: Stand at the evacuation gate and press B to launch the boat.";
         if (!rescue.isComplete()) return "STEP 3: Sail to both civilians, press E, return to dock, then press U.";
-        if (!tutorialBarrier) return "STEP 4: Place two barriers around the drain using P to make a dry area.";
+        if (!tutorialBarrier) return "STEP 4: Place two spaced barriers UPSTREAM of the drain (P).";
         if (!tutorialRepaired) return "STEP 5: Press H to repair the practice boat.";
-        if (!flood.allClean()) return "STEP 6: Press B to disembark in the dry pocket; clear trash, then drain (C).";
+        if (!flood.allClean()) return "STEP 6: Press B in the dry pocket; clear trash, then unclog drainage (C).";
         return "TRAINING COMPLETE: Wait for the floodwater to recede.";
     }
 

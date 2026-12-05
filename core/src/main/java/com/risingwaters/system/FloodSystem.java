@@ -23,8 +23,6 @@ public final class FloodSystem {
     private final Array<Drainage> drains = new Array<>();
     private final Array<GarbagePile> garbage = new Array<>();
     private final Array<FloodBarrier> barriers = new Array<>();
-    private static final float BARRIER_RANGE = 118f;
-    private static final float PROTECTION_RADIUS = 175f;
     private int barrierSupplies;
     private String barrierMessage = "P: place equipment near a clogged drain after rescuing everyone.";
     private float depth = 1f;
@@ -78,19 +76,44 @@ public final class FloodSystem {
     public int getBarrierSupplies() { return barrierSupplies; }
     public String getBarrierMessage() { return barrierMessage; }
 
+    // The x direction follows the existing lane-based flood currents.
+    // Westbound current: place barriers east of the inlet; reverse for eastbound.
+    private float flowSignAt(float y) {
+        int lane = (int)(y / 220f);
+        return lane % 2 == 0 ? -1f : 1f;
+    }
+
+    private boolean upstreamOf(Drainage drain, float x) {
+        return (x - drain.getPosition().x) * flowSignAt(drain.getPosition().y) <= -12f;
+    }
+
+    private boolean drainHasProtection(Drainage drain) {
+        int count = 0;
+        for (int i = 0; i < barriers.size; i++) {
+            FloodBarrier barrier = barriers.get(i);
+            if (!barrier.isPlaced() || !drain.getId().equals(barrier.getDrainId())) continue;
+            if (barrier.getPosition().dst2(drain.getPosition()) > 145f * 145f) continue;
+            if (!upstreamOf(drain, barrier.getPosition().x)) continue;
+            count++;
+        }
+        return count >= 2;
+    }
+
     private boolean protectedDrainAt(float x, float y) {
-        // This also runs while drawing drains; use indices to avoid nested Array iterators.
+        // Indexed loops avoid nested LibGDX Array iterator crashes during rendering.
         for (int i = 0; i < drains.size; i++) {
             Drainage drain = drains.get(i);
-            if (drain.getPosition().dst2(x, y) > 125f * 125f) continue;
-            int nearby = 0;
-            for (int j = 0; j < barriers.size; j++) {
-                FloodBarrier barrier = barriers.get(j);
-                if (barrier.isPlaced() && barrier.getPosition().dst2(drain.getPosition()) < 145f * 145f) nearby++;
+            if (drain.getPosition().dst2(x, y) <= 125f * 125f && drainHasProtection(drain)) {
+                return true;
             }
-            if (nearby >= 2) return true;
         }
         return false;
+    }
+
+    public String getBarrierHint(Drainage drain) {
+        return flowSignAt(drain.getPosition().y) > 0f
+                ? "Current flows east: deploy two spaced barriers WEST of the drain."
+                : "Current flows west: deploy two spaced barriers EAST of the drain.";
     }
 
     public boolean isProtected(float x, float y) {
@@ -98,36 +121,43 @@ public final class FloodSystem {
         return protectedDrainAt(x, y);
     }
 
-    // Place an actual carried barrier at the chosen position, not a map marker.
+    // Barrier equipment is deployed upstream, not at pre-made map markers.
     public void placeBarrier(float x, float y) {
         if (barrierSupplies <= 0) {
-            barrierMessage = "Out of barriers. Visit a depot if one is available.";
+            barrierMessage = "Out of barriers. Check your carried equipment.";
             return;
         }
         Drainage closest = null;
-        float best = 160f * 160f;
-        for (Drainage drain : drains) {
-            if (drain.isCleared()) continue;
+        float best = 155f * 155f;
+        for (int i = 0; i < drains.size; i++) {
+            Drainage drain = drains.get(i);
+            if (drain.isCleared() || drainHasProtection(drain)) continue;
             float distance = drain.getPosition().dst2(x, y);
             if (distance < best) { closest = drain; best = distance; }
         }
         if (closest == null || evacuation.contains(x, y)) {
-            barrierMessage = "Deploy barriers close to a clogged drain, outside the safe zone.";
+            barrierMessage = "Find an unprotected clogged drain outside the evacuation area.";
             return;
         }
-        for (FloodBarrier b : barriers) {
+        if (!upstreamOf(closest, x)) {
+            barrierMessage = getBarrierHint(closest);
+            return;
+        }
+        for (int i = 0; i < barriers.size; i++) {
+            FloodBarrier b = barriers.get(i);
             if (b.isPlaced() && b.getPosition().dst2(x, y) < 46f * 46f) {
-                barrierMessage = "Place the next barrier farther away, around the drainage inlet.";
+                barrierMessage = "Place the next barrier at least 46 units away from the first.";
                 return;
             }
         }
-        FloodBarrier placed = new FloodBarrier("Portable-" + (barriers.size + 1), x, y);
+        FloodBarrier placed = new FloodBarrier("Portable-" + (barriers.size + 1),
+                x, y, closest.getId());
         placed.place();
         barriers.add(placed);
         barrierSupplies--;
-        barrierMessage = isDrainProtected(closest)
-                ? "Drain protected! Disembark with B, clear blockage then drainage with C."
-                : "Barrier placed. Put another spaced barrier near this drain.";
+        barrierMessage = drainHasProtection(closest)
+                ? "Protected! Use B to disembark; clear garbage before drainage (C)."
+                : "One barrier set. Place a second spaced barrier upstream of this drain.";
     }
     public Array<Drainage> getDrains() { return drains; }
     public Array<GarbagePile> getGarbage() { return garbage; }
@@ -183,30 +213,41 @@ public final class FloodSystem {
 
     public void cancelCleaning() { cleaningDrain = null; cleaningProgress = 0f; }
 
-    // Loose trash away from drainage can be collected safely from the boat.
-    // Garbage lodged at an inlet still needs a dry barrier-protected work area.
+    // Loose trash can be collected from the boat; inlet blockages need a dry work site.
     public void cleanLooseGarbageFromBoat(float x, float y) {
-        GarbagePile nearest = null;
+        GarbagePile nearestLoose = null;
         float best = CLEANUP_RANGE * CLEANUP_RANGE;
-        for (GarbagePile pile : garbage) {
+        boolean blockageInReach = false;
+        for (int i = 0; i < garbage.size; i++) {
+            GarbagePile pile = garbage.get(i);
             if (pile.isCleared()) continue;
             float distance = pile.getPosition().dst2(x, y);
-            if (distance < best) { nearest = pile; best = distance; }
-        }
-        if (nearest == null) {
-            message = "No roadside trash in reach. Sail closer or enter a dry work area.";
-            return;
-        }
-        for (Drainage drain : drains) {
-            if (!drain.isCleared() && nearest.getPosition().dst2(drain.getPosition()) < 165f * 165f) {
-                message = "Drain blockage: place two barriers, disembark, then clear it on foot.";
-                return;
+            if (distance >= CLEANUP_RANGE * CLEANUP_RANGE) continue;
+            boolean inletBlockage = false;
+            for (int j = 0; j < drains.size; j++) {
+                Drainage drain = drains.get(j);
+                if (!drain.isCleared() && pile.getPosition().dst2(drain.getPosition()) < 165f * 165f) {
+                    inletBlockage = true;
+                    break;
+                }
+            }
+            if (inletBlockage) {
+                blockageInReach = true;
+            } else if (distance < best) {
+                nearestLoose = pile;
+                best = distance;
             }
         }
+        if (nearestLoose == null) {
+            message = blockageInReach
+                    ? "Drain blockage: place two upstream barriers and clean it on foot."
+                    : "No loose roadside trash in range. Sail closer.";
+            return;
+        }
         if (cleaners <= 0) { message = "No garbage cleaners left."; return; }
-        nearest.clear();
+        nearestLoose.clear();
         cleaners--;
-        message = nearest.getId() + " collected from the rescue boat!";
+        message = nearestLoose.getId() + " collected from the rescue boat!";
         updateTarget();
     }
 
