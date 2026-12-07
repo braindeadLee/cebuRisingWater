@@ -45,11 +45,15 @@ public final class GameSprites implements Disposable {
     public void civilian(SpriteBatch batch, float x, float y, String id, boolean escorted, float time) {
         // Identical IDs get the same outfit on every retry.
         int variant = 1 + Math.floorMod(id.hashCode(), 3);
-        draw(batch, variant, x, y, DOWN, escorted ? frame(time, 3) : 1, 44f, 55f);
+        // Stranded civilians bob and struggle to stay afloat until boarded.
+        float bob = escorted ? 0f : (float)Math.sin(time * 7f + (id.hashCode() & 7)) * 3.5f;
+        float sway = escorted ? 0f : (float)Math.sin(time * 4f + (id.hashCode() & 7)) * 2f;
+        draw(batch, variant, x + sway, y + bob, DOWN,
+                escorted ? frame(time, 3) : frame(time + (id.hashCode() & 3) * 0.15f, 3), 44f, 55f);
     }
 
-    public void volunteer(SpriteBatch batch, float x, float y, float time) {
-        draw(batch, 4, x, y, DOWN, frame(time, 3), 44f, 55f);
+    public void volunteer(SpriteBatch batch, float x, float y, int direction, boolean moving, float time) {
+        draw(batch, 4, x, y, direction, moving ? frame(time, 3) : 1, 44f, 55f);
     }
 
     public void boat(SpriteBatch batch, float x, float y, int direction, boolean moving, float time) {

@@ -12,6 +12,7 @@ public class RescueBoat {
     private final float speed;
     private final float maxHealth;
     private float health;
+    private boolean parked;
 
     public RescueBoat(float x, float y, int capacity, float speed, float maxHealth) {
         position = new Vector2(x, y);
@@ -29,9 +30,11 @@ public class RescueBoat {
     public float getSpeed() { return speed; }
     public boolean hasRoom() { return passengers.size < capacity; }
     public boolean canMove() { return health > 0; }
+    public boolean isParked() { return parked; }
+    public void setParked(boolean parked) { this.parked = parked; }
 
     public void move(float dx, float dy, Rectangle water, Array<Rectangle> walls) {
-        if (!canMove()) return;
+        if (!canMove() || parked) return;
         float newX = position.x + dx;
         float newY = position.y + dy;
         Rectangle hitbox = new Rectangle(newX - 18, newY - 18, 36, 36);
@@ -42,7 +45,7 @@ public class RescueBoat {
 
     // Returns true if the boat bumped into something.
     public boolean sail(float dx, float dy, FloodSystem flood, Array<Rectangle> walls) {
-        if (!canMove()) return false;
+        if (!canMove() || parked) return false;
         float nextX = position.x + dx;
         float nextY = position.y + dy;
         Rectangle hitbox = new Rectangle(nextX - 18f, nextY - 18f, 36f, 36f);
