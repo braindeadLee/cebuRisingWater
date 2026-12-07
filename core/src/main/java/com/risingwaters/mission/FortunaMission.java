@@ -41,6 +41,7 @@ public final class FortunaMission extends Mission {
         else if (!boat.canMove()) fail("The rescue boat was destroyed.");
         else if (rescueGoal.isDone() && sectorGoal.isDone() && garbageGoal.isDone()
                 && drainGoal.isDone() && waterGoal.isDone()) succeed();
+        else if (isTimeUp()) fail("Time ran out before A.S. Fortuna was stabilized.");
     }
 
     @Override
@@ -58,8 +59,8 @@ public final class FortunaMission extends Mission {
                 rescueGoal.getProgress(), rescueGoal.getTarget(),
                 garbageGoal.getProgress(), garbageGoal.getTarget(),
                 drainGoal.getProgress(), drainGoal.getTarget(), barriers,
-                Math.max(0, startingKits-repairKits),
-                Math.max(0, startingCleaners-flood.getCleaners()), playerHealth,
+                Math.max(0, startingKits - repairKits),
+                Math.max(0, startingCleaners - flood.getCleaners()), playerHealth,
                 Math.round(boat.getHealth()), getElapsed(), reward);
     }
 }
