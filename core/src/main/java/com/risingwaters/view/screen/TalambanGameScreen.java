@@ -113,7 +113,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     private final MoraleBoost moraleBoost = new MoraleBoost();
     private final FlashFloodEvent flashFlood = new FlashFloodEvent();
     private VolunteerController volunteers;
-    private String abilityMessage = "M: Morale Boost (boat) | V: volunteer cleanup after rescues.";
+    private String abilityMessage = "M: Morale Boost (boat) | Volunteers auto-clean after rescues (V: status).";
     private boolean cleaningLockedMessageShown;
     private float waterDamageCooldown;
     private String boatMessage = "Press B at the evacuation gate to launch your rescue boat.";
@@ -162,7 +162,10 @@ public class TalambanGameScreen extends ScreenAdapter {
         mission = missionTwo ? new BaniladColonMission(rescue, flood, traffic)
                 : missionThree ? new FortunaMission(rescue, flood, resources)
                 : new TalambanMission(rescue, flood);
-        volunteers = new VolunteerController(game.getShop().getLevel(Shop.VOLUNTEERS), flood);
+        // Helpers wait near the launch road instead of inside the fenced evacuation yard.
+        Vector2 volunteerStart = getVolunteerStart();
+        volunteers = new VolunteerController(game.getShop().getLevel(Shop.VOLUNTEERS), flood,
+                walls, mapWidth, mapHeight, volunteerStart.x, volunteerStart.y);
         // Start at the safe playground so the boat is available right away.
         movePlayerToSafeStart();
         hudCamera = new OrthographicCamera();
@@ -258,6 +261,19 @@ public class TalambanGameScreen extends ScreenAdapter {
         if (evacuation == null) throw new IllegalStateException("No rectangle in EvacuationZone");
         rescue = new RescueController(civilianModels, evacuation);
         Gdx.app.log("Talamban", "Loaded " + civilianModels.size + " civilians and evacuation zone");
+    }
+
+    private Vector2 getVolunteerStart() {
+        MapLayer layer = map.getLayers().get("BoatSpawn");
+        if (layer != null && layer.getObjects().getCount() > 0) {
+            MapObject spawn = layer.getObjects().get(0);
+            Object x = spawn.getProperties().get("x");
+            Object y = spawn.getProperties().get("y");
+            if (x instanceof Number && y instanceof Number) {
+                return new Vector2(((Number)x).floatValue(), ((Number)y).floatValue());
+            }
+        }
+        return new Vector2(centerX(), centerY());
     }
 
     private void loadBoat() {
@@ -559,7 +575,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                 drivingBoat ? boat.getPosition().x : centerX(),
                 drivingBoat ? boat.getPosition().y : centerY(),
                 Gdx.input.isKeyPressed(Input.Keys.T));
-        volunteers.update(delta);
+        volunteers.update(delta, rescue.isComplete());
         moraleBoost.update(delta);
         flood.update(delta);
         rescue.setAllowWalkingForAll(flood.getDepth() <= FloodSystem.WALKABLE_DEPTH);
@@ -646,6 +662,7 @@ public class TalambanGameScreen extends ScreenAdapter {
 
         drawCleanupMarkers();
         drawActors();
+        drawCivilianStruggleEffects();
         if (tutorial && !tutorialWalked) {
             shapes.begin(ShapeRenderer.ShapeType.Line);
             shapes.setColor(Color.YELLOW);
@@ -826,14 +843,37 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         for (Volunteer helper : volunteers.getVolunteers()) {
             // The current volunteer mechanic only positions helpers after assignment.
-            if (helper.isBusy()) sprites.volunteer(batch, helper.getPosition().x,
-                    helper.getPosition().y, spriteTime);
+            sprites.volunteer(batch, helper.getPosition().x, helper.getPosition().y,
+                    helper.getFacing(), helper.getState() == Volunteer.State.MOVING, spriteTime);
         }
         if (boatSummoned) sprites.boat(batch, boat.getPosition().x, boat.getPosition().y,
                 boatFacing, drivingBoat && boatMoving, spriteTime);
         if (!drivingBoat) sprites.player(batch, centerX(), centerY(),
                 playerFacing, playerWalking, spriteTime);
         batch.end();
+    }
+
+    private void drawCivilianStruggleEffects() {
+        // Small water splashes distinguish stranded civilians from walking civilians.
+        shapes.setProjectionMatrix(camera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.begin(ShapeRenderer.ShapeType.Line);
+        for (Civilian civilian : rescue.getCivilians()) {
+            if (!civilian.isWaiting()) continue;
+            float x = civilian.getPosition().x;
+            float y = civilian.getPosition().y;
+            if (!flood.isWet(x, y)) continue;
+            float wave = (float)Math.sin(spriteTime * 6f + (civilian.getId().hashCode() & 7));
+            shapes.setColor(0.55f, 0.90f, 1f, 0.72f);
+            shapes.arc(x, y - 5f, 18f + wave * 2f, 195f, 150f, 14);
+            shapes.arc(x, y - 5f, 20f - wave * 2f, 15f, 150f, 14);
+            // Bubbles and splashes animate while the civilian waits for rescue.
+            shapes.line(x - 16f, y + 2f + wave * 2f, x - 22f, y + 7f + wave * 2f);
+            shapes.line(x + 16f, y + 2f - wave * 2f, x + 22f, y + 7f - wave * 2f);
+        }
+        shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     private void drawFlood() {
