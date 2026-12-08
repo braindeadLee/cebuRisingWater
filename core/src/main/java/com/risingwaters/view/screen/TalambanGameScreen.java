@@ -51,6 +51,7 @@ import com.risingwaters.model.Volunteer;
 import com.risingwaters.shop.Shop;
 import com.risingwaters.system.FloodSystem;
 import com.risingwaters.view.render.GameSprites;
+import com.risingwaters.view.render.WorldPropSprites;
 
 // Shared rescue gameplay screen for the tutorial and the first three missions.
 public class TalambanGameScreen extends ScreenAdapter {
@@ -137,6 +138,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     private FitViewport viewport;
     private ShapeRenderer shapes;
     private GameSprites sprites;
+    private WorldPropSprites props;
     private float spriteTime;
     private int playerFacing = 0;
     private int boatFacing = 3;
@@ -240,6 +242,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         viewport = new FitViewport(VIEW_WIDTH, VIEW_HEIGHT, camera);
         shapes = new ShapeRenderer();
         sprites = new GameSprites();
+        props = new WorldPropSprites();
         batch = new SpriteBatch();
         initFonts();
 
@@ -1188,16 +1191,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         if (missionTwo) drawTrafficMarkers();
         if (missionThree) drawResourceMarkers();
 
-        shapes.setProjectionMatrix(camera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        for (FloodBarrier barrier : flood.getBarriers()) {
-            shapes.setColor(Color.valueOf("E8C86C"));
-            float x = barrier.getPosition().x;
-            float y = barrier.getPosition().y;
-            shapes.rect(x - 15f, y - 6f, 30f, 12f);
-        }
-        shapes.end();
-
+        drawBarriers();
         drawCleanupMarkers();
         drawActors();
         drawVelocityArrow();
@@ -1793,53 +1787,47 @@ public class TalambanGameScreen extends ScreenAdapter {
         shapes.end();
     }
 
+    // Decorative sprites only; gameplay positions and cleanup state stay in Trent's systems.
     private void drawTrafficMarkers() {
-        shapes.setProjectionMatrix(camera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        int index = 0;
         for (TrafficObstacle obstacle : traffic.getObstacles()) {
-            Rectangle area = obstacle.getBounds();
-            if (obstacle.isCleared()) {
-                shapes.setColor(0.13f, 0.80f, 0.34f, 0.75f);
-                shapes.rect(area.x, area.y, area.width, 5f);
-            } else {
-                shapes.setColor(Color.valueOf("F1A53B"));
-                shapes.rect(area.x, area.y, area.width, area.height);
-                shapes.setColor(Color.valueOf("26262E"));
-                for (int i = 0; i < 3; i++)
-                    shapes.rect(area.x + 8 + i * 19, area.y + 4f, 9f, area.height - 8f);
+            if (!obstacle.isCleared()) {
+                Rectangle area = obstacle.getBounds();
+                props.traffic(batch, area.x + area.width * 0.5f,
+                        area.y + area.height * 0.5f, index);
             }
+            index++;
         }
-        shapes.end();
+        batch.end();
+    }
+
+    private void drawBarriers() {
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        for (FloodBarrier barrier : flood.getBarriers()) {
+            props.barrier(batch, barrier.getPosition().x, barrier.getPosition().y);
+        }
+        batch.end();
     }
 
     private void drawCleanupMarkers() {
-        shapes.setProjectionMatrix(camera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        for (int i = 0; i < flood.getDrains().size; i++) {
-            Drainage drain = flood.getDrains().get(i);
-            float x = drain.getPosition().x;
-            float y = drain.getPosition().y;
-            shapes.setColor(drain.isCleared() ? Color.FOREST
-                    : flood.isDrainProtected(drain) ? Color.valueOf("40DBA0") : Color.CYAN);
-            shapes.rect(x - 22f, y - 17f, 44f, 34f);
-            shapes.setColor(Color.DARK_GRAY);
-            shapes.rect(x - 17f, y - 12f, 34f, 24f);
-            shapes.setColor(drain.isCleared() ? Color.GREEN : Color.LIGHT_GRAY);
-            for (int grateOffset = -12; grateOffset <= 12; grateOffset += 8) {
-                shapes.rect(x + grateOffset - 2f, y - 9f, 4f, 18f);
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        for (Drainage drain : flood.getDrains()) {
+            if (!drain.isCleared()) {
+                props.drain(batch, drain.getPosition().x, drain.getPosition().y);
             }
         }
+        int index = 0;
         for (GarbagePile pile : flood.getGarbage()) {
-            float x = pile.getPosition().x;
-            float y = pile.getPosition().y;
-            shapes.setColor(pile.isCleared() ? Color.GREEN : Color.ORANGE);
-            shapes.circle(x, y, 17f);
-            shapes.setColor(Color.DARK_GRAY);
-            shapes.rect(x - 9f, y - 7f, 18f, 14f);
-            shapes.setColor(pile.isCleared() ? Color.GREEN : Color.LIGHT_GRAY);
-            shapes.rect(x - 4f, y + 7f, 8f, 3f);
+            if (!pile.isCleared()) {
+                props.garbage(batch, pile.getPosition().x, pile.getPosition().y, index);
+            }
+            index++;
         }
-        shapes.end();
+        batch.end();
     }
 
     private void drawActors() {
@@ -2037,6 +2025,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     @Override
     public void dispose() {
         sprites.dispose();
+        props.dispose();
         debugFont.dispose();
         objectiveFont.dispose();
         timerFont.dispose();
