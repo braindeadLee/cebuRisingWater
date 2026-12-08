@@ -22,6 +22,8 @@ public final class MissionSelectScreen extends ScreenAdapter {
 
     public MissionSelectScreen(CebuRisingWatersGame game) {
         this.game = game;
+        game.getAudio().stopLevelAmbience();
+        game.getAudio().playMenuMusic();
         font.getData().setScale(1.6f);
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }

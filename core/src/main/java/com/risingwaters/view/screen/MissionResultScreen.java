@@ -26,6 +26,12 @@ public final class MissionResultScreen extends ScreenAdapter {
 
     public MissionResultScreen(CebuRisingWatersGame game, MissionResult result) {
         this(game, result, 1, 0, 0);
+        game.getAudio().stopLevelAmbience();
+        if (result.isSuccess()) {
+            game.getAudio().playVictoryMusic();
+        } else {
+            game.getAudio().playLossMusic();
+        }
     }
 
     public MissionResultScreen(CebuRisingWatersGame game, MissionResult result,
@@ -103,4 +109,5 @@ public final class MissionResultScreen extends ScreenAdapter {
 
     @Override public void resize(int width, int height) { viewport.update(width, height, true); }
     @Override public void dispose() { font.dispose(); shapes.dispose(); batch.dispose(); }
+    
 }

@@ -28,6 +28,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.risingwaters.CebuRisingWatersGame;
 import com.risingwaters.ability.MoraleBoost;
+import com.risingwaters.audio.AudioManager;
 import com.risingwaters.controller.RescueController;
 import com.risingwaters.controller.ResourceController;
 import com.risingwaters.controller.TrafficController;
@@ -71,7 +72,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     private static final float PLAYER_WATER_DAMAGE_INTERVAL = 2.0f;
     private static final int PLAYER_MAX_HEALTH = 3;
 
-    // Pop-up timing rules: 0.4s fade in, 1.0s hold, 0.6s fade out
+    // Pop up timing rules: 0.4s fade in, 1.0s hold, 0.6s fade out
     private static final float POPUP_FADE_IN = 0.4f;
     private static final float POPUP_HOLD = 1.0f;
     private static final float POPUP_FADE_OUT = 0.6f;
@@ -94,8 +95,18 @@ public class TalambanGameScreen extends ScreenAdapter {
     private static final String[] TRASH_QUIPS = {"Trash cleared!", "Way's clear!"};
     private static final String[] FLOOD_SURGE_QUIPS = {"Flash flood incoming!", "Hold steady!"};
 
+    private static final boolean SHOW_CLEANUP_MARKERS_ONLY_AFTER_RESCUE = false;
+
+    private enum MarkerType {
+        CIVILIAN,
+        DRAIN,
+        TRASH
+    }
+
     private static final class OffscreenMarker {
+        MarkerType type;
         String id;
+        boolean protectedDrain;
         float iconX, iconY;
         float iconW, iconH;
         float circleRadius;
@@ -202,7 +213,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     private String bannerAnnouncement = "RESCUE ALL CIVILIANS!";
     private float bannerTimer = 3.5f;
 
-    // Button context prompt state (fades in when near, fades out when leaving)
+    // Button context prompt state
     private String promptLabel = "";
     private String promptKey = "E";
     private float promptTargetX;
@@ -226,6 +237,9 @@ public class TalambanGameScreen extends ScreenAdapter {
         this.tutorial = missionNumber == 0;
         this.missionTwo = missionNumber == 2;
         this.missionThree = missionNumber == 3;
+
+        game.getAudio().playMissionMusic(missionNumber);
+        game.getAudio().startLevelAmbience();
 
         map = new TmxMapLoader().load(tutorial ? TUTORIAL_MAP_PATH
                 : missionTwo ? "maps/mission2/Banilad.tmx"
@@ -268,6 +282,15 @@ public class TalambanGameScreen extends ScreenAdapter {
         configureCameraZoom();
         snapCameraToTarget();
         hudViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    }
+
+    // Matches the deterministic sprite variant assignment inside GameSprites.
+    // Adjust if civilian_a/b/c correspond to different genders or ages.
+    private AudioManager.CivilianVoice civilianVoiceFor(String id) {
+        int variant = 1 + Math.floorMod(id.hashCode(), 3);
+        if (variant == 1) return AudioManager.CivilianVoice.MALE;
+        if (variant == 2) return AudioManager.CivilianVoice.FEMALE;
+        return AudioManager.CivilianVoice.OLD;
     }
 
     private void initFonts() {
@@ -746,6 +769,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             tutorialLaunched = true;
             if (!tutorialBoatDamaged) {
                 boat.takeDamage(25f);
+                game.getAudio().playDamage();
                 tutorialBoatDamaged = true;
                 spawnPopup(pick(DAMAGE_QUIPS) + " -25 HP", boat.getPosition().x, boat.getPosition().y, LIGHT_RED);
             }
@@ -786,6 +810,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                     && !flood.isProtected(boat.getPosition().x, boat.getPosition().y)
                     && collisionCooldown <= 0f) {
                 boat.takeDamage(10f);
+                game.getAudio().playDamage();
                 collisionCooldown = 1.2f;
                 boatMessage = "Strong current collision! -10 boat HP";
                 spawnPopup(pick(DAMAGE_QUIPS) + " -10 HP", boat.getPosition().x, boat.getPosition().y, LIGHT_RED);
@@ -803,6 +828,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                 waterDamageCooldown -= delta;
                 if (waterDamageCooldown <= 0f) {
                     playerHealth--;
+                    game.getAudio().playDamage();
                     waterDamageCooldown = PLAYER_WATER_DAMAGE_INTERVAL;
                     healthMessage = "Deep water! Lost 1 HP. Get back to dry ground.";
                     spawnPopup(pick(DEEP_WATER_QUIPS) + " -1 HP", centerX(), centerY(), LIGHT_RED);
@@ -812,10 +838,10 @@ public class TalambanGameScreen extends ScreenAdapter {
             }
         }
 
-        // Context-sensitive E action (Launch/Park/Store boat, Unload, Hold Rescue, Hold Clean)
+        // Context sensitive E action (Launch/Park/Store boat, Unload, Hold Rescue, Hold Clean)
         handleContextInteractE(delta, eJustPressed, eHeld);
 
-        // Track on-foot civilian escort arrival at evacuation zone
+        // Track on foot civilian escort arrival at evacuation zone
         if (!drivingBoat) {
             int prevEvac = rescue.getEvacuatedCount();
             rescue.update(centerX(), centerY());
@@ -835,6 +861,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                 int before = flood.getBarriers().size;
                 flood.placeBarrier(x, y);
                 if (flood.getBarriers().size > before) {
+                    game.getAudio().playBarrier();
                     spawnPopup(pick(BARRIER_QUIPS), x, y, LIGHT_BLUE);
                     if (tutorial) {
                         for (Drainage drain : flood.getDrains())
@@ -857,6 +884,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                     && (drivingBoat || nearBoat() || rescue.isInEvacuationZone(centerX(), centerY()))) {
                 boat.repair(35f);
                 repairKits--;
+                game.getAudio().playRepair();
                 if (tutorial) tutorialRepaired = true;
                 healthMessage = "Boat repaired (+35 HP).";
                 spawnPopup(pick(REPAIR_QUIPS) + " +35 HP", activeTargetX(), activeTargetY(), LIGHT_GREEN);
@@ -871,6 +899,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                 abilityMessage = "Board the boat before using Morale Boost.";
                 spawnPopup("Board the boat first!", centerX(), centerY(), ORANGE_WARN);
             } else if (moraleBoost.activate()) {
+                game.getAudio().triggerMoraleBoostStart();
                 abilityMessage = "Morale Boost activated!";
                 spawnPopup("Chaaarge!", boat.getPosition().x, boat.getPosition().y, Color.GOLD);
             } else {
@@ -885,6 +914,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             float y = activeTargetY();
             volunteers.assign(x, y, rescue.isComplete());
             if (volunteers.getVolunteers().size > 0) {
+                game.getAudio().playVolunteers();
                 spawnPopup(pick(VOLUNTEER_QUIPS), x, y, LIGHT_BLUE);
             } else {
                 spawnPopup("No volunteers available!", x, y, ORANGE_WARN);
@@ -962,10 +992,14 @@ public class TalambanGameScreen extends ScreenAdapter {
             if (nearCiv != null) {
                 if (!boat.hasRoom()) {
                     rescue.cancelRescue();
-                    if (eJustPressed) spawnPopup(pick(FULL_BOAT_QUIPS), bx, by, Color.YELLOW);
+                    if (eJustPressed) {
+                        game.getAudio().playBoatFull();
+                        spawnPopup(pick(FULL_BOAT_QUIPS), bx, by, Color.YELLOW);
+                    }
                 } else {
                     Civilian boarded = rescue.holdBoatRescue(boat, delta, eHeld);
                     if (boarded != null) {
+                        game.getAudio().playCivilianRescue(civilianVoiceFor(boarded.getId()));
                         spawnPopup(pick(RESCUE_QUIPS), boarded.getPosition().x, boarded.getPosition().y, Color.WHITE);
                     }
                 }
@@ -1003,7 +1037,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             return;
         }
 
-        // On foot context-sensitive E
+        // On foot context sensitive E
         float cx = centerX();
         float cy = centerY();
 
@@ -1013,6 +1047,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             flood.cancelCleaning();
             Civilian rescued = rescue.holdWalkRescue(cx, cy, delta, eHeld);
             if (rescued != null) {
+                game.getAudio().playCivilianRescue(civilianVoiceFor(rescued.getId()));
                 spawnPopup(pick(RESCUE_QUIPS), rescued.getPosition().x, rescued.getPosition().y, Color.WHITE);
             }
             return;
@@ -1131,6 +1166,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+            game.getAudio().stopLevelAmbience();
             game.setScreen(missionTwo ? new BaniladColonGameScreen(game)
                     : missionThree ? new FortunaGameScreen(game)
                     : new TalambanGameScreen(game, tutorial));
@@ -1138,6 +1174,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             return;
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.getAudio().stopLevelAmbience();
             game.setScreen(new MainMenuScreen(game));
             dispose();
             return;
@@ -1151,6 +1188,7 @@ public class TalambanGameScreen extends ScreenAdapter {
 
         wasFlashFloodActive = flashFlood.isActive();
         flashFlood.update(step, !tutorial && !rescue.isComplete() && flood.getDepth() > 0.4f);
+        game.getAudio().setFlashFloodActive(flashFlood.isActive());
         if (!wasFlashFloodActive && flashFlood.isActive()) {
             spawnPopup(pick(FLOOD_SURGE_QUIPS), activeTargetX(), activeTargetY(), ORANGE_WARN);
         }
@@ -1172,7 +1210,11 @@ public class TalambanGameScreen extends ScreenAdapter {
             }
         }
 
+        game.getAudio().setBoatMotorActive(drivingBoat && !mission.isFinished());
+        game.getAudio().syncMoraleBoostLoop(drivingBoat && moraleBoost.isActive(), moraleBoost.getRemaining());
+
         if (mission.isFinished()) {
+            game.getAudio().stopLevelAmbience();
             MissionResult result = mission.makeResult(rescue, flood, boat, playerHealth, repairKits,
                     2 + game.getShop().getLevel(Shop.REPAIR_SUPPLIES),
                     4 + game.getShop().getLevel(Shop.CLEANUP_TOOLS));
@@ -1197,7 +1239,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         updateCamera(step);
         updateContextPrompt(step);
         updatePopups(step);
-        computeOffscreenCivilianMarkers();
+        computeOffscreenMarkers();
 
         // World Pass
         viewport.apply();
@@ -1258,6 +1300,21 @@ public class TalambanGameScreen extends ScreenAdapter {
         hudViewport.apply();
         drawHudShapes();
         drawHudSpritesAndText();
+        drawLightningFlash();
+    }
+
+    private void drawLightningFlash() {
+        float flashAlpha = game.getAudio().getLightningFlashAlpha();
+        if (flashAlpha <= 0f) return;
+
+        shapes.setProjectionMatrix(hudCamera.combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(1f, 1f, 1f, flashAlpha);
+        shapes.rect(0f, 0f, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     private void drawWorldProgressBars() {
@@ -1328,7 +1385,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         float perpX = -arrowDir.y;
         float perpY = arrowDir.x;
 
-        // Tail/butt anchored directly below the boat or player
+        // Tail anchored directly below the boat or player
         float startX = drivingBoat ? boat.getPosition().x + boat.getShakeOffsetX() : centerX();
         float startY = drivingBoat
                 ? boat.getPosition().y + boat.getShakeOffsetY() - (GameSprites.BOAT_SIZE * 0.42f)
@@ -1370,18 +1427,13 @@ public class TalambanGameScreen extends ScreenAdapter {
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    private void computeOffscreenCivilianMarkers() {
+    private void computeOffscreenMarkers() {
         offscreenMarkers.clear();
 
         float viewHalfW = (camera.viewportWidth * camera.zoom) * 0.5f;
         float viewHalfH = (camera.viewportHeight * camera.zoom) * 0.5f;
         float camX = camera.position.x;
         float camY = camera.position.y;
-
-        float viewLeft = camX - viewHalfW;
-        float viewRight = camX + viewHalfW;
-        float viewBottom = camY - viewHalfH;
-        float viewTop = camY + viewHalfH;
 
         float screenLeft = viewport.getScreenX();
         float screenBottom = viewport.getScreenY();
@@ -1390,69 +1442,126 @@ public class TalambanGameScreen extends ScreenAdapter {
         if (screenW <= 0f || screenH <= 0f) return;
 
         float pixelsPerWorldUnit = screenW / (camera.viewportWidth * camera.zoom);
-        float maxIconW = GameSprites.CIVILIAN_WIDTH * pixelsPerWorldUnit;
-        float maxIconH = GameSprites.CIVILIAN_HEIGHT * pixelsPerWorldUnit;
         float maxShrinkDistance = Math.max(mapWidth, mapHeight) * 0.65f;
 
+        // 1. Waiting civilians
+        for (int i = 0; i < rescue.getCivilians().size; i++) {
+            Civilian civilian = rescue.getCivilians().get(i);
+            if (!civilian.isWaiting()) continue;
+            addOffscreenMarker(
+                    MarkerType.CIVILIAN, civilian.getId(), false,
+                    civilian.getPosition().x, civilian.getPosition().y,
+                    GameSprites.CIVILIAN_WIDTH, GameSprites.CIVILIAN_HEIGHT, 0.35f,
+                    camX, camY, viewHalfW, viewHalfH,
+                    screenLeft, screenBottom, screenW, screenH,
+                    pixelsPerWorldUnit, maxShrinkDistance
+            );
+        }
+
+        // 2. Uncleared drains and garbage piles
+        if (!SHOW_CLEANUP_MARKERS_ONLY_AFTER_RESCUE || rescue.isComplete()) {
+            for (int i = 0; i < flood.getDrains().size; i++) {
+                Drainage drain = flood.getDrains().get(i);
+                if (drain.isCleared()) continue;
+                addOffscreenMarker(
+                        MarkerType.DRAIN, drain.getId(), flood.isDrainProtected(drain),
+                        drain.getPosition().x, drain.getPosition().y,
+                        44f, 34f, 0.5f,
+                        camX, camY, viewHalfW, viewHalfH,
+                        screenLeft, screenBottom, screenW, screenH,
+                        pixelsPerWorldUnit, maxShrinkDistance
+                );
+            }
+
+            for (int i = 0; i < flood.getGarbage().size; i++) {
+                GarbagePile pile = flood.getGarbage().get(i);
+                if (pile.isCleared()) continue;
+                addOffscreenMarker(
+                        MarkerType.TRASH, pile.getId(), false,
+                        pile.getPosition().x, pile.getPosition().y,
+                        34f, 34f, 0.5f,
+                        camX, camY, viewHalfW, viewHalfH,
+                        screenLeft, screenBottom, screenW, screenH,
+                        pixelsPerWorldUnit, maxShrinkDistance
+                );
+            }
+        }
+    }
+
+    private void addOffscreenMarker(
+            MarkerType type, String id, boolean protectedDrain,
+            float cx, float cy, float worldW, float worldH, float bottomFraction,
+            float camX, float camY, float viewHalfW, float viewHalfH,
+            float screenLeft, float screenBottom, float screenW, float screenH,
+            float pixelsPerWorldUnit, float maxShrinkDistance) {
+
+        float viewLeft = camX - viewHalfW;
+        float viewRight = camX + viewHalfW;
+        float viewBottom = camY - viewHalfH;
+        float viewTop = camY + viewHalfH;
+
+        float objLeft = cx - worldW * 0.5f;
+        float objRight = cx + worldW * 0.5f;
+        float objBottom = cy - worldH * bottomFraction;
+        float objTop = cy + worldH * (1f - bottomFraction);
+
+        boolean inSight = objRight >= viewLeft && objLeft <= viewRight
+                && objTop >= viewBottom && objBottom <= viewTop;
+        if (inSight) return;
+
+        float dx = cx - camX;
+        float dy = cy - camY;
+        float totalDist = (float) Math.hypot(dx, dy);
+        if (totalDist < 0.001f) return;
+
+        float worldScaleX = Math.abs(dx) > 0.0001f ? viewHalfW / Math.abs(dx) : Float.MAX_VALUE;
+        float worldScaleY = Math.abs(dy) > 0.0001f ? viewHalfH / Math.abs(dy) : Float.MAX_VALUE;
+        float edgeRatio = Math.min(worldScaleX, worldScaleY);
+        float distBeyondEdge = Math.max(0f, totalDist * (1f - edgeRatio));
+
+        float shrinkT = MathUtils.clamp(distBeyondEdge / Math.max(1f, maxShrinkDistance), 0f, 1f);
+        float sizeScale = MathUtils.lerp(1.0f, 0.38f, shrinkT);
+
+        float iconW = worldW * pixelsPerWorldUnit * sizeScale;
+        float iconH = worldH * pixelsPerWorldUnit * sizeScale;
+
+        float circleRadius;
+        if (type == MarkerType.DRAIN) {
+            circleRadius = (float) Math.hypot(iconW * 0.5f, iconH * 0.5f) + 3.5f;
+        } else if (type == MarkerType.TRASH) {
+            circleRadius = iconW * 0.5f + 4.5f;
+        } else {
+            circleRadius = Math.max(iconW, iconH) * 0.56f;
+        }
+
+        float arrowReach = circleRadius * 1.48f;
+        float pad = arrowReach + 10f;
+        float hudHalfW = Math.max(1f, screenW * 0.5f - pad);
+        float hudHalfH = Math.max(1f, screenH * 0.5f - pad);
+
+        float hudScaleX = Math.abs(dx) > 0.0001f ? hudHalfW / Math.abs(dx) : Float.MAX_VALUE;
+        float hudScaleY = Math.abs(dy) > 0.0001f ? hudHalfH / Math.abs(dy) : Float.MAX_VALUE;
+        float hudT = Math.min(hudScaleX, hudScaleY);
+
+        int hash = id != null ? id.hashCode() : 0;
+        float hover = MathUtils.sin(spriteTime * 4.5f + (hash & 7)) * 3.5f;
         float screenCenterX = screenLeft + screenW * 0.5f;
         float screenCenterY = screenBottom + screenH * 0.5f;
 
-        for (Civilian civilian : rescue.getCivilians()) {
-            if (!civilian.isWaiting()) continue;
-
-            float cx = civilian.getPosition().x;
-            float cy = civilian.getPosition().y;
-
-            float civLeft = cx - GameSprites.CIVILIAN_WIDTH * 0.5f;
-            float civRight = cx + GameSprites.CIVILIAN_WIDTH * 0.5f;
-            float civBottom = cy - GameSprites.CIVILIAN_HEIGHT * 0.35f;
-            float civTop = cy + GameSprites.CIVILIAN_HEIGHT * 0.65f;
-
-            boolean inSight = civRight >= viewLeft && civLeft <= viewRight
-                    && civTop >= viewBottom && civBottom <= viewTop;
-            if (inSight) continue;
-
-            float dx = cx - camX;
-            float dy = cy - camY;
-            float totalDist = (float) Math.hypot(dx, dy);
-            if (totalDist < 0.001f) continue;
-
-            float worldScaleX = Math.abs(dx) > 0.0001f ? viewHalfW / Math.abs(dx) : Float.MAX_VALUE;
-            float worldScaleY = Math.abs(dy) > 0.0001f ? viewHalfH / Math.abs(dy) : Float.MAX_VALUE;
-            float edgeRatio = Math.min(worldScaleX, worldScaleY);
-            float distBeyondEdge = Math.max(0f, totalDist * (1f - edgeRatio));
-
-            float shrinkT = MathUtils.clamp(distBeyondEdge / Math.max(1f, maxShrinkDistance), 0f, 1f);
-            float sizeScale = MathUtils.lerp(1.0f, 0.38f, shrinkT);
-
-            float iconW = maxIconW * sizeScale;
-            float iconH = maxIconH * sizeScale;
-            float circleRadius = Math.max(iconW, iconH) * 0.56f;
-            float arrowReach = circleRadius * 1.48f;
-
-            float pad = arrowReach + 10f;
-            float hudHalfW = Math.max(1f, screenW * 0.5f - pad);
-            float hudHalfH = Math.max(1f, screenH * 0.5f - pad);
-
-            float hudScaleX = Math.abs(dx) > 0.0001f ? hudHalfW / Math.abs(dx) : Float.MAX_VALUE;
-            float hudScaleY = Math.abs(dy) > 0.0001f ? hudHalfH / Math.abs(dy) : Float.MAX_VALUE;
-            float hudT = Math.min(hudScaleX, hudScaleY);
-
-            float hover = MathUtils.sin(spriteTime * 4.5f + (civilian.getId().hashCode() & 7)) * 3.5f;
-
-            OffscreenMarker m = new OffscreenMarker();
-            m.id = civilian.getId();
-            m.iconW = iconW;
-            m.iconH = iconH;
-            m.circleRadius = circleRadius;
-            m.dirX = dx / totalDist;
-            m.dirY = dy / totalDist;
-            m.iconX = MathUtils.clamp(screenCenterX + dx * hudT,
-                    screenLeft + pad, screenLeft + screenW - pad);
-            m.iconY = MathUtils.clamp(screenCenterY + dy * hudT + hover,
-                    screenBottom + pad, screenBottom + screenH - pad);
-            offscreenMarkers.add(m);
-        }
+        OffscreenMarker m = new OffscreenMarker();
+        m.type = type;
+        m.id = id;
+        m.protectedDrain = protectedDrain;
+        m.iconW = iconW;
+        m.iconH = iconH;
+        m.circleRadius = circleRadius;
+        m.dirX = dx / totalDist;
+        m.dirY = dy / totalDist;
+        m.iconX = MathUtils.clamp(screenCenterX + dx * hudT,
+                screenLeft + pad, screenLeft + screenW - pad);
+        m.iconY = MathUtils.clamp(screenCenterY + dy * hudT + hover,
+                screenBottom + pad, screenBottom + screenH - pad);
+        offscreenMarkers.add(m);
     }
 
     private void drawHudShapes() {
@@ -1464,7 +1573,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
 
-        // 1. Off-screen civilian white circles with rotating arrowheads anchored to circle center
+        // 1. Off screen white circles with rotating arrowheads and drain/trash shapes
         for (int i = 0; i < offscreenMarkers.size; i++) {
             OffscreenMarker m = offscreenMarkers.get(i);
             float perpX = -m.dirY;
@@ -1479,15 +1588,34 @@ public class TalambanGameScreen extends ScreenAdapter {
                     m.iconX - perpX * baseHalf, m.iconY - perpY * baseHalf
             );
 
-            // Subtle dark interior so civilian sprite reads clearly inside the white ring
             shapes.setColor(0.10f, 0.14f, 0.20f, 0.78f);
             shapes.circle(m.iconX, m.iconY, m.circleRadius - 2f, 28);
+
+            if (m.type == MarkerType.DRAIN) {
+                float s = m.iconW / 44f;
+                shapes.setColor(m.protectedDrain ? Color.valueOf("40DBA0") : Color.CYAN);
+                shapes.rect(m.iconX - 22f * s, m.iconY - 17f * s, 44f * s, 34f * s);
+                shapes.setColor(Color.DARK_GRAY);
+                shapes.rect(m.iconX - 17f * s, m.iconY - 12f * s, 34f * s, 24f * s);
+                shapes.setColor(Color.LIGHT_GRAY);
+                for (int grateOffset = -12; grateOffset <= 12; grateOffset += 8) {
+                    shapes.rect(m.iconX + (grateOffset - 2f) * s, m.iconY - 9f * s, 4f * s, 18f * s);
+                }
+            } else if (m.type == MarkerType.TRASH) {
+                float s = m.iconW / 34f;
+                shapes.setColor(Color.ORANGE);
+                shapes.circle(m.iconX, m.iconY, 17f * s, 20);
+                shapes.setColor(Color.DARK_GRAY);
+                shapes.rect(m.iconX - 9f * s, m.iconY - 7f * s, 18f * s, 14f * s);
+                shapes.setColor(Color.LIGHT_GRAY);
+                shapes.rect(m.iconX - 4f * s, m.iconY + 7f * s, 8f * s, 3f * s);
+            }
 
             shapes.setColor(Color.WHITE);
             drawCircleOutline(m.iconX, m.iconY, m.circleRadius, 3.2f, 28);
         }
 
-        // 2. Bottom-left swapping Health Bar (white outline, black fill, light red health bar)
+        // 2. Bottom left swapping Health Bar (white outline, black fill, light red health bar)
         float barX = 24f;
         float barY = 30f;
         float barW = 244f;
@@ -1509,15 +1637,12 @@ public class TalambanGameScreen extends ScreenAdapter {
         float firstAbilityX = barX + barW + 54f;
         float abilitySpacing = 104f;
 
-        // Morale Boost circle
         shapes.setColor(moraleBoost.isActive() ? Color.GOLD : Color.WHITE);
         drawCircleOutline(firstAbilityX, abilityCenterY, abilityRadius, 3.2f, 32);
 
-        // Barrier circle
         shapes.setColor(flood.getBarrierSupplies() > 0 ? Color.WHITE : Color.GRAY);
         drawCircleOutline(firstAbilityX + abilitySpacing, abilityCenterY, abilityRadius, 3.2f, 32);
 
-        // Volunteers circle
         shapes.setColor(volunteers.getVolunteers().size > 0 ? Color.WHITE : Color.GRAY);
         drawCircleOutline(firstAbilityX + abilitySpacing * 2f, abilityCenterY, abilityRadius, 3.2f, 32);
 
@@ -1581,14 +1706,15 @@ public class TalambanGameScreen extends ScreenAdapter {
         batch.setProjectionMatrix(hudCamera.combined);
         batch.begin();
 
-        // 1. Off-screen civilian icons inside their white circles
+        // 1. Off screen civilian icons inside their white circles
         batch.setColor(Color.WHITE);
         for (int i = 0; i < offscreenMarkers.size; i++) {
             OffscreenMarker m = offscreenMarkers.get(i);
+            if (m.type != MarkerType.CIVILIAN) continue;
             sprites.civilianIcon(batch, m.iconX, m.iconY, m.id, m.iconW, m.iconH, spriteTime);
         }
 
-        // 2. Top-left big bold Objective Checklist
+        // 2. Top left big bold Objective Checklist
         float objY = screenH - 22f;
         for (MissionObjective objective : mission.getObjectives()) {
             objectiveFont.setColor(objective.isDone() ? LIGHT_GREEN : Color.WHITE);
@@ -1602,7 +1728,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         objectiveFont.setColor(Color.WHITE);
 
-        // 3. Top-center Mission Timer and Flash Flood / Announcement Text
+        // 3. Top center Mission Timer and Flash Flood / Announcement Text
         int remainingSec = MathUtils.ceil(mission.getTimeRemaining());
         String timerStr = String.format("%02d:%02d", remainingSec / 60, remainingSec % 60);
         timerFont.setColor(remainingSec <= 30 ? LIGHT_RED : Color.WHITE);
@@ -1628,7 +1754,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             announcementFont.setColor(Color.WHITE);
         }
 
-        // 4. Bottom-left Health Bar text ("current/max") + swapping mode label
+        // 4. Bottom left Health Bar text ("current/max") + swapping mode label
         float barX = 24f;
         float barY = 30f;
         float barW = 244f;
@@ -1689,7 +1815,7 @@ public class TalambanGameScreen extends ScreenAdapter {
             promptFont.setColor(Color.WHITE);
         }
 
-        // 7. Contextual floating pop-up texts
+        // 7. Contextual floating pop up texts
         for (int i = 0; i < popups.size; i++) {
             FloatingPopup p = popups.get(i);
             float a = p.alpha();
@@ -1713,12 +1839,10 @@ public class TalambanGameScreen extends ScreenAdapter {
     }
 
     private void drawAbilityLabels(float cx, float cy, float radius, String title, String keyText, Color keyColor) {
-        // Keybind bold and colored at the top-right corner of the circle
         abilityKeyFont.setColor(keyColor);
         glyph.setText(abilityKeyFont, keyText);
         abilityKeyFont.draw(batch, keyText, cx + radius * 0.52f, cy + radius + 6f);
 
-        // Title centered directly below the circle
         abilityLabelFont.setColor(Color.WHITE);
         glyph.setText(abilityLabelFont, title);
         abilityLabelFont.draw(batch, title, cx - glyph.width * 0.5f, cy - radius - 6f);

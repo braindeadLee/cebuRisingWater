@@ -3,6 +3,7 @@ package com.risingwaters;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
+import com.risingwaters.audio.AudioManager;
 import com.risingwaters.shop.Shop;
 import com.risingwaters.view.screen.MainMenuScreen;
 
@@ -15,8 +16,11 @@ public class CebuRisingWatersGame extends Game {
     private boolean mission2Completed;
     private boolean mission3Completed;
 
+    private AudioManager audio;
+
     @Override
     public void create() {
+        audio = new AudioManager();
         save = Gdx.app.getPreferences("cebu-rising-waters-progress");
         funds = save.getInteger("funds", 0);
         talambanRewardClaimed = save.getBoolean("talambanRewardClaimed", false);
@@ -26,6 +30,16 @@ public class CebuRisingWatersGame extends Game {
         mission3Completed = save.getBoolean("mission3Completed", false);
         shop = new Shop(save);
         setScreen(new MainMenuScreen(this));
+    }
+
+    public AudioManager getAudio() {
+    return audio;
+    }
+
+    @Override
+    public void render() {
+        audio.update(Gdx.graphics.getDeltaTime());
+        super.render();
     }
 
     public boolean isTutorialCompleted() { return tutorialCompleted; }
@@ -86,6 +100,8 @@ public class CebuRisingWatersGame extends Game {
     @Override
     public void dispose() {
         if (getScreen() != null) getScreen().dispose();
+        super.dispose();
+        if (audio != null) audio.dispose();
         super.dispose();
     }
 }
