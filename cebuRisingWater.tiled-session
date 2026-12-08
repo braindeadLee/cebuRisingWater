@@ -1,14 +1,14 @@
 {
-    "activeFile": "assets/maps/mission1/Talamban.tmx",
+    "activeFile": "assets/maps/mission3/A.S Fortuna.tmx",
     "expandedProjectPaths": [
-        "assets/tilesets/urban",
+        "assets",
         ".",
         "assets/maps/mission2",
-        "assets/maps/mission1",
-        "assets/tilesets",
-        "assets",
         ".idea",
-        "assets/maps"
+        "assets/maps/mission1",
+        "assets/maps",
+        "assets/tilesets/urban",
+        "assets/tilesets"
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
     "fileStates": {
@@ -21,6 +21,30 @@
             "viewCenter": {
                 "x": 1406.3284527107242,
                 "y": 1025.215670755837
+            }
+        },
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission1/Talamban.tmx": {
+            "scale": 0.5,
+            "selectedLayer": 8,
+            "viewCenter": {
+                "x": 1152,
+                "y": 864
+            }
+        },
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission2/Banilad.tmx": {
+            "scale": 0.5149956597222222,
+            "selectedLayer": 13,
+            "viewCenter": {
+                "x": 1151.4660149171968,
+                "y": 864.0849521722641
+            }
+        },
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/tutorial/tutorial_training.tmx": {
+            "scale": 0.5149956597222222,
+            "selectedLayer": 12,
+            "viewCenter": {
+                "x": 1151.4660149171968,
+                "y": 864.0849521722641
             }
         },
         "C:/Users/Emmanuel/Downloads/Rasaks_Tiled_Starter_FIXED/Rasaks_Tiled_Starter_FIXED/Talamban_Starter.tmx": {
@@ -124,8 +148,8 @@
             "scale": 0.6179947916666666,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 960.3640807382749,
-                "y": 576.0566347815094
+                "x": 1152.113269563019,
+                "y": 864.0849521722644
             }
         },
         "assets/maps/mission1/mission1_talamban.tmx": {
@@ -169,6 +193,14 @@
                 "y": 576.0566347815094
             }
         },
+        "assets/maps/mission2/Banilad.tmx": {
+            "scale": 0.5149956597222222,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1151.4660149171968,
+                "y": 864.0849521722641
+            }
+        },
         "assets/maps/mission2/mission2_banilad_colon.tmx": {
             "scale": 0.5,
             "selectedLayer": 1,
@@ -209,11 +241,20 @@
             "scaleInDock": 1
         },
         "assets/maps/mission3/A.S Fortuna.tmx": {
-            "scale": 0.4119965277777778,
-            "selectedLayer": 0,
+            "expandedObjectLayers": [
+                6,
+                30,
+                5,
+                8,
+                2,
+                9,
+                7
+            ],
+            "scale": 0.5,
+            "selectedLayer": 8,
             "viewCenter": {
-                "x": 1439.3325186464963,
-                "y": 861.657747250432
+                "x": 1061,
+                "y": 686
             }
         },
         "assets/maps/mission3/mission3_visual_draft.tmx": {
@@ -221,6 +262,14 @@
             "selectedLayer": 0,
             "viewCenter": {
                 "x": 1439.3325186464963,
+                "y": 864.0849521722641
+            }
+        },
+        "assets/maps/tutorial/tutorial_training.tmx": {
+            "scale": 0.5149956597222222,
+            "selectedLayer": 3,
+            "viewCenter": {
+                "x": 1151.4660149171968,
                 "y": 864.0849521722641
             }
         },
@@ -301,23 +350,28 @@
     "map.width": 40,
     "openFiles": [
         "assets/maps/mission3/A.S Fortuna.tmx",
-        "assets/maps/mission1/Talamban.tmx"
+        "assets/maps/mission1/Talamban.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission1/Talamban.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/tutorial/tutorial_training.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission2/Banilad.tmx",
+        "assets/maps/tutorial/tutorial_training.tmx",
+        "assets/maps/mission2/Banilad.tmx"
     ],
     "project": "cebuRisingWater.tiled-project",
     "property.type": "bool",
     "recentFiles": [
-        "assets/maps/mission3/A.S Fortuna.tmx",
+        "assets/maps/mission2/Banilad.tmx",
+        "assets/maps/tutorial/tutorial_training.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission2/Banilad.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/tutorial/tutorial_training.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission1/Talamban.tmx",
         "assets/maps/mission1/Talamban.tmx",
+        "assets/maps/mission3/A.S Fortuna.tmx",
         "assets/maps/mission1/mission1_talamban.tmx",
         "assets/maps/mission2/mission2_visual_draft.tmx",
         "assets/maps/mission3/mission3_visual_draft.tmx",
         "assets/maps/mission2/mission2_banilad_colon.tmx",
-        "assets/maps/mission1/mission1_talamban_previous_gated.tmx",
-        "assets/maps/mission1/mission1_visual_draft.tmx",
-        "assets/maps/mission1/mission1_talamban_legacy_tiles.tmx",
-        "C:/Users/Emmanuel/Downloads/Talamban_Existing_Map_With_Buildings/maps/mission1/mission1_talamban.tmx",
-        "C:/Users/Emmanuel/Downloads/Rasaks_Tiled_Starter_FIXED/Rasaks_Tiled_Starter_FIXED/Talamban_Starter.tmx",
-        "assets/tilesets/urban/A2_Modern_City_Rasak.tsx"
+        "assets/maps/mission1/mission1_talamban_previous_gated.tmx"
     ],
     "tileset.embedInMap": false,
     "tileset.lastUsedFilter": "Tiled tileset files (*.tsx *.xml)",

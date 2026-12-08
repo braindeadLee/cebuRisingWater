@@ -432,13 +432,16 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         Rectangle evacuation = null;
         for (MapObject object : zoneLayer.getObjects()) {
-            if (object instanceof RectangleMapObject) {
-                evacuation = ((RectangleMapObject) object).getRectangle();
-                break;
+            if (!(object instanceof RectangleMapObject)) continue;
+            Rectangle area = ((RectangleMapObject) object).getRectangle();
+            if (evacuation == null) {
+                evacuation = area;
+                rescue = new RescueController(civilianModels, evacuation);
+            } else if (tutorial) {
+                rescue.addEvacuationZone(area);
             }
         }
         if (evacuation == null) throw new IllegalStateException("No rectangle in EvacuationZone");
-        rescue = new RescueController(civilianModels, evacuation);
     }
 
     private Vector2 getVolunteerStart() {
@@ -514,6 +517,11 @@ public class TalambanGameScreen extends ScreenAdapter {
         flood = new FloodSystem(mapWidth, mapHeight, rescue.getEvacuationZone(),
                 4 + game.getShop().getLevel(Shop.CLEANUP_TOOLS),
                 3 + game.getShop().getLevel(Shop.BARRIER_SUPPLIES));
+        if (tutorial) {
+            for (int i = 1; i < rescue.getEvacuationZones().size; i++) {
+                flood.addEvacuationArea(rescue.getEvacuationZones().get(i));
+            }
+        }
         MapLayer drains = map.getLayers().get("Drainage");
         MapLayer garbage = map.getLayers().get("Garbage");
         if (drains == null || garbage == null) {

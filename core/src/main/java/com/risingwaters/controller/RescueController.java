@@ -12,6 +12,7 @@ public final class RescueController {
 
     private final Array<Civilian> civilians;
     private final Rectangle evacuationZone;
+    private final Array<Rectangle> evacuationZones = new Array<>();
     private Civilian escorted;
     private Civilian rescuingTarget;
     private float rescueProgress;
@@ -21,7 +22,15 @@ public final class RescueController {
     public RescueController(Array<Civilian> civilians, Rectangle evacuationZone) {
         this.civilians = civilians;
         this.evacuationZone = new Rectangle(evacuationZone);
+        evacuationZones.add(new Rectangle(evacuationZone));
     }
+
+    // Additional safe areas on the tutorial map share one evacuation objective.
+    public void addEvacuationZone(Rectangle zone) {
+        evacuationZones.add(new Rectangle(zone));
+    }
+
+    public Array<Rectangle> getEvacuationZones() { return evacuationZones; }
 
     public void setAllowWalkingForAll(boolean allowed) { allowWalkingForAll = allowed; }
 
@@ -85,7 +94,7 @@ public final class RescueController {
     public void update(float x, float y) {
         if (escorted == null) return;
         escorted.follow(x - 22f, y - 22f);
-        if (evacuationZone.contains(x, y)) {
+        if (isInEvacuationZone(x, y)) {
             escorted.completeEvacuation();
             message = escorted.getId() + " evacuated! " + getEvacuatedCount() + "/" + civilians.size + " safe.";
             escorted = null;
@@ -183,7 +192,12 @@ public final class RescueController {
     }
     public int getCivilianCount() { return civilians.size; }
     public boolean isComplete() { return getEvacuatedCount() == civilians.size && civilians.size > 0; }
-    public boolean isInEvacuationZone(float x, float y) { return evacuationZone.contains(x, y); }
+    public boolean isInEvacuationZone(float x, float y) {
+        for (int i = 0; i < evacuationZones.size; i++) {
+            if (evacuationZones.get(i).contains(x, y)) return true;
+        }
+        return false;
+    }
     public Rectangle getEvacuationZone() { return evacuationZone; }
     public Array<Civilian> getCivilians() { return civilians; }
 }

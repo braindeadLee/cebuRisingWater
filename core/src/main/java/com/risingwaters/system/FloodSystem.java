@@ -21,6 +21,7 @@ public final class FloodSystem {
     private final float mapWidth;
     private final float mapHeight;
     private final Rectangle evacuation;
+    private final Array<Rectangle> extraEvacuationAreas = new Array<>();
     private final Array<Drainage> drains = new Array<>();
     private final Array<Float> dryVisualProgress = new Array<>();
     private static final float DRY_TRANSITION_SECONDS = 1.8f;
@@ -49,6 +50,24 @@ public final class FloodSystem {
         this.evacuation = new Rectangle(evacuation);
     }
 
+    // The tutorial uses three separate safe-training-yard rectangles.
+    public void addEvacuationArea(Rectangle area) {
+        extraEvacuationAreas.add(new Rectangle(area));
+    }
+    private boolean inEvacuationArea(float x, float y) {
+        if (evacuation.contains(x, y)) return true;
+        for (int i = 0; i < extraEvacuationAreas.size; i++) {
+            if (extraEvacuationAreas.get(i).contains(x, y)) return true;
+        }
+        return false;
+    }
+    private boolean overlapsEvacuationArea(Rectangle box) {
+        if (box.overlaps(evacuation)) return true;
+        for (int i = 0; i < extraEvacuationAreas.size; i++) {
+            if (box.overlaps(extraEvacuationAreas.get(i))) return true;
+        }
+        return false;
+    }
     public void addHeavyZone(Rectangle zone) { heavyZones.add(new Rectangle(zone)); }
     public Array<Rectangle> getHeavyZones() { return heavyZones; }
     public void enablePortableBarriers() { portableBarriers = true; }
@@ -71,7 +90,7 @@ public final class FloodSystem {
     }
     // Only the artwork fades out; collision and current use the real water depth.
     public float getVisualLocalDepth(float x, float y) {
-        if (!insideMap(x, y) || evacuation.contains(x, y)) return 0f;
+        if (!insideMap(x, y) || inEvacuationArea(x, y)) return 0f;
         float visualDepth = Math.min(1.35f, depth * (1f + surgeBonus + heavyBonus(x, y)));
         if (!portableBarriers) return visualDepth;
         for (int i = 0; i < drains.size; i++) {
@@ -92,7 +111,7 @@ public final class FloodSystem {
     public void addBarrierSupplies(int quantity) { barrierSupplies += Math.max(0, quantity); }
     public void setSurgeBonus(float bonus) { surgeBonus = Math.max(0f, bonus); }
     public float getLocalDepth(float x, float y) {
-        if (!insideMap(x, y) || evacuation.contains(x, y)) return 0f;
+        if (!insideMap(x, y) || inEvacuationArea(x, y)) return 0f;
         // A pair of barriers around a clogged drain creates a dry cleanup pocket.
         if (portableBarriers && protectedDrainAt(x, y)) return 0f;
         float extra = surgeBonus;
@@ -168,7 +187,7 @@ public final class FloodSystem {
             float distance = drain.getPosition().dst2(x, y);
             if (distance < best) { closest = drain; best = distance; }
         }
-        if (closest == null || evacuation.contains(x, y)) {
+        if (closest == null || inEvacuationArea(x, y)) {
             barrierMessage = "Find an unprotected clogged drain outside the evacuation area.";
             return;
         }
@@ -225,7 +244,7 @@ public final class FloodSystem {
                 && !(portableBarriers && protectedDrainAt(x, y))) return false;
         Rectangle hitbox = new Rectangle(x-radius, y-radius, radius*2f, radius*2f);
         return hitbox.x >= 0 && hitbox.y >= 0 && hitbox.x + hitbox.width <= mapWidth
-            && hitbox.y + hitbox.height <= mapHeight && !hitbox.overlaps(evacuation);
+            && hitbox.y + hitbox.height <= mapHeight && !overlapsEvacuationArea(hitbox);
     }
 
     // Water flows in lanes, so different parts of town push different ways.
