@@ -1,13 +1,13 @@
 {
-    "activeFile": "assets/maps/mission3/A.S Fortuna.tmx",
+    "activeFile": "assets/maps/tutorial/tutorial_training.tmx",
     "expandedProjectPaths": [
-        "assets",
-        ".",
-        "assets/maps/mission2",
-        ".idea",
-        "assets/maps/mission1",
         "assets/maps",
         "assets/tilesets/urban",
+        "assets",
+        ".idea",
+        "assets/maps/mission1",
+        "assets/maps/mission2",
+        ".",
         "assets/tilesets"
     ],
     "file.lastUsedOpenFilter": "All Files (*)",
@@ -193,14 +193,6 @@
                 "y": 576.0566347815094
             }
         },
-        "assets/maps/mission2/Banilad.tmx": {
-            "scale": 0.5149956597222222,
-            "selectedLayer": 0,
-            "viewCenter": {
-                "x": 1151.4660149171968,
-                "y": 864.0849521722641
-            }
-        },
         "assets/maps/mission2/mission2_banilad_colon.tmx": {
             "scale": 0.5,
             "selectedLayer": 1,
@@ -241,20 +233,11 @@
             "scaleInDock": 1
         },
         "assets/maps/mission3/A.S Fortuna.tmx": {
-            "expandedObjectLayers": [
-                6,
-                30,
-                5,
-                8,
-                2,
-                9,
-                7
-            ],
-            "scale": 0.5,
-            "selectedLayer": 8,
+            "scale": 0.4119965277777778,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 1061,
-                "y": 686
+                "x": 1439.3325186464963,
+                "y": 861.657747250432
             }
         },
         "assets/maps/mission3/mission3_visual_draft.tmx": {
@@ -269,7 +252,7 @@
             "scale": 0.5149956597222222,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 1151.4660149171968,
+                "x": 1152.4368968859299,
                 "y": 864.0849521722641
             }
         },
@@ -354,24 +337,23 @@
         "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission1/Talamban.tmx",
         "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/tutorial/tutorial_training.tmx",
         "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission2/Banilad.tmx",
-        "assets/maps/tutorial/tutorial_training.tmx",
-        "assets/maps/mission2/Banilad.tmx"
+        "assets/maps/tutorial/tutorial_training.tmx"
     ],
     "project": "cebuRisingWater.tiled-project",
     "property.type": "bool",
     "recentFiles": [
-        "assets/maps/mission2/Banilad.tmx",
-        "assets/maps/tutorial/tutorial_training.tmx",
-        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission2/Banilad.tmx",
-        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/tutorial/tutorial_training.tmx",
-        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission1/Talamban.tmx",
-        "assets/maps/mission1/Talamban.tmx",
         "assets/maps/mission3/A.S Fortuna.tmx",
+        "assets/maps/mission1/Talamban.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission1/Talamban.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/tutorial/tutorial_training.tmx",
+        "C:/Users/Emmanuel/Downloads/Cebu_Rising_Waters_New_Maps_TMX_Integration_Review/assets/maps/mission2/Banilad.tmx",
+        "assets/maps/tutorial/tutorial_training.tmx",
         "assets/maps/mission1/mission1_talamban.tmx",
         "assets/maps/mission2/mission2_visual_draft.tmx",
         "assets/maps/mission3/mission3_visual_draft.tmx",
         "assets/maps/mission2/mission2_banilad_colon.tmx",
-        "assets/maps/mission1/mission1_talamban_previous_gated.tmx"
+        "assets/maps/mission1/mission1_talamban_previous_gated.tmx",
+        "assets/maps/mission1/mission1_visual_draft.tmx"
     ],
     "tileset.embedInMap": false,
     "tileset.lastUsedFilter": "Tiled tileset files (*.tsx *.xml)",

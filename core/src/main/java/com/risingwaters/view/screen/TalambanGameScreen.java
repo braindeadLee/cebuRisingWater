@@ -6,6 +6,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -1175,8 +1176,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.getAudio().stopLevelAmbience();
-            game.setScreen(new MainMenuScreen(game));
-            dispose();
+            game.setScreen(new PauseMenuScreen(game, this, tutorial, missionThree ? 3 : missionTwo ? 2 : 1));
             return;
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) debugHud = !debugHud;
@@ -1213,26 +1213,13 @@ public class TalambanGameScreen extends ScreenAdapter {
         game.getAudio().setBoatMotorActive(drivingBoat && !mission.isFinished());
         game.getAudio().syncMoraleBoostLoop(drivingBoat && moraleBoost.isActive(), moraleBoost.getRemaining());
 
+        // Finish drawing this exact camera view before showing the result overlay.
+        MissionResult finishedResult = null;
         if (mission.isFinished()) {
             game.getAudio().stopLevelAmbience();
-            MissionResult result = mission.makeResult(rescue, flood, boat, playerHealth, repairKits,
+            finishedResult = mission.makeResult(rescue, flood, boat, playerHealth, repairKits,
                     2 + game.getShop().getLevel(Shop.REPAIR_SUPPLIES),
                     4 + game.getShop().getLevel(Shop.CLEANUP_TOOLS));
-            if (tutorial) {
-                if (result.isSuccess()) game.completeTutorial();
-                game.setScreen(new TutorialCompleteScreen(game, result.isSuccess()));
-            } else {
-                if (result.isSuccess()) {
-                    if (missionTwo) game.awardMission2Completion(result.getReward());
-                    else if (missionThree) game.awardMission3Completion(result.getReward());
-                    else game.awardTalambanCompletion(result.getReward());
-                }
-                game.setScreen(new MissionResultScreen(game, result, missionThree ? 3 : missionTwo ? 2 : 1,
-                        missionTwo ? traffic.getClearedCount() : missionThree ? resources.getCompleted() : 0,
-                        missionTwo ? traffic.getTotalCount() : missionThree ? resources.getTotal() : 0));
-            }
-            dispose();
-            return;
         }
 
         spriteTime += Math.min(delta, 0.05f);
@@ -1300,6 +1287,37 @@ public class TalambanGameScreen extends ScreenAdapter {
         hudViewport.apply();
         drawHudShapes();
         drawHudSpritesAndText();
+
+        if (finishedResult != null) {
+            // Capture once after the final world and HUD pass; never during normal play.
+            Pixmap lastFrame = null;
+            try {
+                lastFrame = ScreenUtils.getFrameBufferPixmap(0, 0,
+                        Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
+            } catch (RuntimeException ignored) {
+                // The result screen can still use its usual map-art fallback.
+            }
+            try {
+                if (tutorial) {
+                    if (finishedResult.isSuccess()) game.completeTutorial();
+                    game.setScreen(new TutorialCompleteScreen(game, finishedResult.isSuccess(), lastFrame));
+                } else {
+                    if (finishedResult.isSuccess()) {
+                        if (missionTwo) game.awardMission2Completion(finishedResult.getReward());
+                        else if (missionThree) game.awardMission3Completion(finishedResult.getReward());
+                        else game.awardTalambanCompletion(finishedResult.getReward());
+                    }
+                    game.setScreen(new MissionResultScreen(game, finishedResult,
+                            missionThree ? 3 : missionTwo ? 2 : 1,
+                            missionTwo ? traffic.getClearedCount() : missionThree ? resources.getCompleted() : 0,
+                            missionTwo ? traffic.getTotalCount() : missionThree ? resources.getTotal() : 0,
+                            lastFrame));
+                }
+            } finally {
+                if (lastFrame != null) lastFrame.dispose();
+                dispose();
+            }
+        }
         drawLightningFlash();
     }
 
