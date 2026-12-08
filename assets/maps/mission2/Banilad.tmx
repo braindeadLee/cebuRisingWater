@@ -3,7 +3,7 @@
  <imagelayer id="1" name="BackgroundArt">
   <image source="Banilad.png" width="2304" height="1728"/>
  </imagelayer>
- <objectgroup id="2" name="BuildingCollisions" visible="0">
+ <objectgroup id="2" name="BuildingCollisions">
   <object id="1" name="building_01" x="109.418" y="69.6506" width="516.952" height="272"/>
   <object id="4" name="building_04" x="800.524" y="196.118" width="328.098" height="511.476"/>
   <object id="5" name="building_05" x="1101.88" y="192.719" width="434" height="118.99"/>
