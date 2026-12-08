@@ -1,7 +1,6 @@
 package com.risingwaters.controller;
 
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.risingwaters.model.Civilian;
 import com.risingwaters.model.RescueBoat;
@@ -9,9 +8,13 @@ import com.risingwaters.model.RescueBoat;
 // Handles civilians following the player and riding the boat.
 public final class RescueController {
     public static final float INTERACTION_RANGE = 84f;
+    public static final float RESCUE_HOLD_SECONDS = 1.1f;
+
     private final Array<Civilian> civilians;
     private final Rectangle evacuationZone;
     private Civilian escorted;
+    private Civilian rescuingTarget;
+    private float rescueProgress;
     private boolean allowWalkingForAll;
     private String message = "Use the boat to rescue civilians during flooding.";
 
@@ -38,7 +41,7 @@ public final class RescueController {
 
     public void interact(float x, float y) {
         if (escorted != null) {
-            message = "Bring your civilian to the bottom-left evacuation playground.";
+            message = "Bring your civilian to the evacuation playground.";
             return;
         }
         Civilian nearest = nearestAvailable(x, y);
@@ -49,6 +52,34 @@ public final class RescueController {
         nearest.beginEscort(allowWalkingForAll);
         escorted = nearest;
         message = "Escorting " + nearest.getId() + ". Go to the evacuation playground!";
+    }
+
+    public Civilian holdWalkRescue(float x, float y, float delta, boolean held) {
+        if (!held || escorted != null) {
+            cancelRescue();
+            return null;
+        }
+        Civilian nearest = nearestAvailable(x, y);
+        if (nearest == null) {
+            cancelRescue();
+            return null;
+        }
+        if (nearest != rescuingTarget) {
+            rescuingTarget = nearest;
+            rescueProgress = 0f;
+        }
+        rescueProgress += Math.max(0f, delta);
+        message = "Rescuing " + nearest.getId() + " (hold E): "
+                + (int) (100f * Math.min(1f, rescueProgress / RESCUE_HOLD_SECONDS)) + "%";
+        if (rescueProgress >= RESCUE_HOLD_SECONDS) {
+            Civilian rescued = nearest;
+            cancelRescue();
+            rescued.beginEscort(allowWalkingForAll);
+            escorted = rescued;
+            message = "Escorting " + rescued.getId() + ". Go to the evacuation playground!";
+            return rescued;
+        }
+        return null;
     }
 
     public void update(float x, float y) {
@@ -79,6 +110,46 @@ public final class RescueController {
         if (boat.board(civilian)) message = civilian.getId() + " boarded the boat.";
     }
 
+    public Civilian holdBoatRescue(RescueBoat boat, float delta, boolean held) {
+        if (!held || !boat.hasRoom()) {
+            cancelRescue();
+            return null;
+        }
+        Civilian civilian = nearestBoatRescue(boat.getPosition().x, boat.getPosition().y);
+        if (civilian == null) {
+            cancelRescue();
+            return null;
+        }
+        if (civilian != rescuingTarget) {
+            rescuingTarget = civilian;
+            rescueProgress = 0f;
+        }
+        rescueProgress += Math.max(0f, delta);
+        message = "Boarding " + civilian.getId() + " (hold E): "
+                + (int) (100f * Math.min(1f, rescueProgress / RESCUE_HOLD_SECONDS)) + "%";
+        if (rescueProgress >= RESCUE_HOLD_SECONDS) {
+            Civilian rescued = civilian;
+            cancelRescue();
+            if (boat.board(rescued)) {
+                message = rescued.getId() + " boarded the boat.";
+                return rescued;
+            }
+        }
+        return null;
+    }
+
+    public void cancelRescue() {
+        rescuingTarget = null;
+        rescueProgress = 0f;
+    }
+
+    public Civilian getRescuingTarget() { return rescuingTarget; }
+
+    public float getRescueProgressRatio() {
+        if (rescuingTarget == null) return 0f;
+        return Math.min(1f, rescueProgress / RESCUE_HOLD_SECONDS);
+    }
+
     public void unloadFromBoat(RescueBoat boat, float x, float y) {
         if (escorted != null) { message = "Evacuate your current civilian first."; return; }
         Civilian civilian = boat.unloadOne();
@@ -90,7 +161,6 @@ public final class RescueController {
 
     public int evacuateBoatPassengers(RescueBoat boat) {
         int delivered = 0;
-        // The playground staff receive passengers straight from the boat.
         Civilian passenger;
         while ((passenger = boat.unloadOne()) != null) {
             passenger.completeEvacuation();

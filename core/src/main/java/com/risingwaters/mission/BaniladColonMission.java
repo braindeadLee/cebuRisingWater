@@ -40,6 +40,7 @@ public final class BaniladColonMission extends Mission {
         else if (!boat.canMove()) fail("The rescue boat was destroyed.");
         else if (rescueGoal.isDone() && routeGoal.isDone() && trashGoal.isDone()
                 && drainGoal.isDone() && waterGoal.isDone()) succeed();
+        else if (isTimeUp()) fail("Time ran out before all roads and civilians were secured.");
     }
 
     @Override
@@ -57,8 +58,8 @@ public final class BaniladColonMission extends Mission {
                 rescueGoal.getProgress(), rescueGoal.getTarget(),
                 trashGoal.getProgress(), trashGoal.getTarget(),
                 drainGoal.getProgress(), drainGoal.getTarget(),
-                barriers, Math.max(0,startingKits-repairKits),
-                Math.max(0, startingCleaners-flood.getCleaners()), playerHealth,
-                Math.round(boat.getHealth()),getElapsed(),reward);
+                barriers, Math.max(0, startingKits - repairKits),
+                Math.max(0, startingCleaners - flood.getCleaners()), playerHealth,
+                Math.round(boat.getHealth()), getElapsed(), reward);
     }
 }

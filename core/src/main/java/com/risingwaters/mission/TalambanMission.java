@@ -25,10 +25,7 @@ public final class TalambanMission extends Mission {
         objectives.add(recoveryObjective);
     }
 
-    public void update(float delta, RescueController rescue, FloodSystem flood,
-            RescueBoat boat, int playerHealth) {
-        if (isFinished()) return;
-        tick(delta);
+    public void syncProgress(RescueController rescue, FloodSystem flood) {
         rescueObjective.setProgress(rescue.getEvacuatedCount());
         int garbage = 0;
         for (GarbagePile pile : flood.getGarbage()) if (pile.isCleared()) garbage++;
@@ -37,11 +34,20 @@ public final class TalambanMission extends Mission {
         for (Drainage drain : flood.getDrains()) if (drain.isCleared()) drains++;
         drainageObjective.setProgress(drains);
         recoveryObjective.setProgress(flood.getDepth() <= 0.01f ? 1 : 0);
+    }
+
+    @Override
+    public void update(float delta, RescueController rescue, FloodSystem flood,
+            RescueBoat boat, int playerHealth) {
+        if (isFinished()) return;
+        tick(delta);
+        syncProgress(rescue, flood);
 
         if (playerHealth <= 0) fail("The responder ran out of health in floodwater.");
         else if (!boat.canMove()) fail("The rescue boat was destroyed.");
         else if (rescueObjective.isDone() && garbageObjective.isDone()
                 && drainageObjective.isDone() && recoveryObjective.isDone()) succeed();
+        else if (isTimeUp()) fail("Time ran out before the district was secured.");
     }
 
     public String getPhase() {
@@ -50,6 +56,7 @@ public final class TalambanMission extends Mission {
         return "RECOVERY";
     }
 
+    @Override
     public MissionResult makeResult(RescueController rescue, FloodSystem flood,
             RescueBoat boat, int playerHealth, int repairKits,
             int startingKits, int startingCleaners) {
@@ -58,7 +65,6 @@ public final class TalambanMission extends Mission {
         for (FloodBarrier b : flood.getBarriers()) if (b.isPlaced()) barriers++;
         int usedKits = Math.max(0, startingKits - repairKits);
         int usedCleaners = Math.max(0, startingCleaners - flood.getCleaners());
-        // The reward is based on what the player managed to save.
         int reward = getStatus() == Status.SUCCESS
                 ? 500 + Math.round(boat.getHealth()) * 2 + Math.max(0, playerHealth) * 75
                     + repairKits * 30 + Math.max(0, flood.getCleaners()) * 15
