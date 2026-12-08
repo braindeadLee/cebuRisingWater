@@ -129,6 +129,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
     }
 
+    private final int missionNumber;
     private final boolean tutorial;
     private final boolean missionTwo;
     private final boolean missionThree;
@@ -165,6 +166,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     private BitmapFont abilityLabelFont;
     private final GlyphLayout glyph = new GlyphLayout();
     private final Vector3 projVec = new Vector3();
+    private final Vector2 promptScreenPos = new Vector2();
 
     private float mapWidth;
     private float mapHeight;
@@ -187,6 +189,7 @@ public class TalambanGameScreen extends ScreenAdapter {
     private boolean debugHud = false;
     private boolean collisionDebug = false;
     private boolean floodDebug = false;
+    private boolean disposed = false;
 
     private RescueController rescue;
     private OrthographicCamera hudCamera;
@@ -235,12 +238,10 @@ public class TalambanGameScreen extends ScreenAdapter {
 
     protected TalambanGameScreen(CebuRisingWatersGame game, int missionNumber) {
         this.game = game;
+        this.missionNumber = missionNumber;
         this.tutorial = missionNumber == 0;
         this.missionTwo = missionNumber == 2;
         this.missionThree = missionNumber == 3;
-
-        game.getAudio().playMissionMusic(missionNumber);
-        game.getAudio().startLevelAmbience();
 
         map = new TmxMapLoader().load(tutorial ? TUTORIAL_MAP_PATH
                 : missionTwo ? "maps/mission2/Banilad.tmx"
@@ -283,6 +284,19 @@ public class TalambanGameScreen extends ScreenAdapter {
         configureCameraZoom();
         snapCameraToTarget();
         hudViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+    }
+
+    @Override
+    public void show() {
+        game.getAudio().playMissionMusic(missionNumber);
+        game.getAudio().startLevelAmbience();
+        if (Gdx.graphics.getWidth() > 0 && Gdx.graphics.getHeight() > 0) {
+            viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), false);
+            configureCameraZoom();
+            clampCameraToMap();
+            camera.update();
+            hudViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+        }
     }
 
     // Matches the deterministic sprite variant assignment inside GameSprites.
@@ -1117,7 +1131,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                 ty = nearCiv.getPosition().y;
             } else if (rescue.isComplete() && findNearestLooseGarbage(bx, by) != null) {
                 GarbagePile g = findNearestLooseGarbage(bx, by);
-                label = "Clean Up the Drain";
+                label = "Clean Up Garbage";
                 tx = g.getPosition().x;
                 ty = g.getPosition().y;
             } else if (rescue.isComplete() && flood.isNearDryWorkArea(bx, by)) {
@@ -1175,6 +1189,8 @@ public class TalambanGameScreen extends ScreenAdapter {
             return;
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            rescue.cancelRescue();
+            flood.cancelCleaning();
             game.getAudio().stopLevelAmbience();
             game.setScreen(new PauseMenuScreen(game, this, tutorial, missionThree ? 3 : missionTwo ? 2 : 1));
             return;
@@ -1287,6 +1303,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         hudViewport.apply();
         drawHudShapes();
         drawHudSpritesAndText();
+        drawLightningFlash();
 
         if (finishedResult != null) {
             // Capture once after the final world and HUD pass; never during normal play.
@@ -1295,7 +1312,7 @@ public class TalambanGameScreen extends ScreenAdapter {
                 lastFrame = ScreenUtils.getFrameBufferPixmap(0, 0,
                         Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
             } catch (RuntimeException ignored) {
-                // The result screen can still use its usual map-art fallback.
+                // The result screen can still use its usual map art fallback.
             }
             try {
                 if (tutorial) {
@@ -1317,8 +1334,8 @@ public class TalambanGameScreen extends ScreenAdapter {
                 if (lastFrame != null) lastFrame.dispose();
                 dispose();
             }
+            return;
         }
-        drawLightningFlash();
     }
 
     private void drawLightningFlash() {
@@ -1712,9 +1729,13 @@ public class TalambanGameScreen extends ScreenAdapter {
         }
         projVec.set(midX, midY, 0f);
         viewport.project(projVec);
-        float clampedX = MathUtils.clamp(projVec.x, 120f, Gdx.graphics.getWidth() - 120f);
-        float clampedY = MathUtils.clamp(projVec.y, 110f, Gdx.graphics.getHeight() - 110f);
-        return new Vector2(clampedX, clampedY);
+        float maxW = Math.max(120f, Gdx.graphics.getWidth() - 120f);
+        float maxH = Math.max(110f, Gdx.graphics.getHeight() - 110f);
+        promptScreenPos.set(
+                MathUtils.clamp(projVec.x, 120f, maxW),
+                MathUtils.clamp(projVec.y, 110f, maxH)
+        );
+        return promptScreenPos;
     }
 
     private void drawHudSpritesAndText() {
@@ -1870,7 +1891,7 @@ public class TalambanGameScreen extends ScreenAdapter {
         float x = screenW - 498f;
         float y = screenH - 20f;
         debugFont.setColor(Color.YELLOW);
-        debugFont.draw(batch, "[DEBUG HUD - F2 Toggle | F3 Collisions | F4 Flood]", x, y);
+        debugFont.draw(batch, "[DEBUG HUD | F2 Toggle | F3 Collisions | F4 Flood]", x, y);
         debugFont.setColor(Color.WHITE);
         debugFont.draw(batch, "Keys: E Interact/Rescue/Unload/Clean | Shift Boost | B Barrier | F Repair | V Vol", x, y - 22f);
         debugFont.draw(batch, "Evacuated: " + rescue.getEvacuatedCount() + "/" + rescue.getCivilianCount()
@@ -2158,6 +2179,7 @@ public class TalambanGameScreen extends ScreenAdapter {
 
     @Override
     public void resize(int width, int height) {
+        if (width <= 0 || height <= 0) return;
         viewport.update(width, height, false);
         configureCameraZoom();
         clampCameraToMap();
@@ -2167,6 +2189,8 @@ public class TalambanGameScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
+        if (disposed) return;
+        disposed = true;
         sprites.dispose();
         debugFont.dispose();
         objectiveFont.dispose();
