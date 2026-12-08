@@ -28,6 +28,8 @@ public final class InfoScreen extends ScreenAdapter {
 
     public InfoScreen(CebuRisingWatersGame game, boolean settings) {
         this.game = game;
+        game.getAudio().stopLevelAmbience();
+        game.getAudio().playMenuMusic();
         this.settings = settings;
         this.vsync = Gdx.app.getPreferences("cebu-rising-waters-ui").getBoolean("vsync", true);
         font.getData().setScale(1.65f);

@@ -86,6 +86,8 @@ public final class MissionSelectScreen extends ScreenAdapter {
 
     public MissionSelectScreen(CebuRisingWatersGame game) {
         this.game = game;
+        game.getAudio().stopLevelAmbience();
+        game.getAudio().playMenuMusic();
         FreeTypeFontGenerator fontSource = new FreeTypeFontGenerator(
             Gdx.files.internal("fonts/Roboto-Bold.ttf"));
         headingFont = newFont(fontSource, 36);

@@ -55,6 +55,8 @@ public final class ShopScreen extends ScreenAdapter {
 
     public ShopScreen(CebuRisingWatersGame game) {
         this.game = game;
+        game.getAudio().stopLevelAmbience();
+        game.getAudio().playMenuMusic();
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
             Gdx.files.internal("fonts/Roboto-Bold.ttf"));
         titleFont = makeFont(generator, 32);

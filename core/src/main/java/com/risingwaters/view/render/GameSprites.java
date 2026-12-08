@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Disposable;
+import com.risingwaters.audio.AudioManager;
 
 // One sprite renderer is shared by the tutorial and every playable mission.
 public final class GameSprites implements Disposable {
@@ -142,5 +143,12 @@ public final class GameSprites implements Disposable {
     @Override public void dispose() {
         for (Texture texture : textures) if (texture != null) texture.dispose();
         if (yellowGlowTexture != null) yellowGlowTexture.dispose();
+    }
+
+    public static AudioManager.CivilianVoice civilianVoice(String id) {
+        int variant = 1 + Math.floorMod(id.hashCode(), 3);
+        if (variant == 1) return AudioManager.CivilianVoice.FEMALE;    // civilian_a.png
+        if (variant == 2) return AudioManager.CivilianVoice.OLD;  // civilian_b.png
+        return AudioManager.CivilianVoice.MALE;                       // civilian_c.png
     }
 }
