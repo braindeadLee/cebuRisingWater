@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="36" tilewidth="48" tileheight="48" infinite="0" nextlayerid="14" nextobjectid="60">
+<?xml version='1.0' encoding='UTF-8'?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="36" tilewidth="48" tileheight="48" infinite="0" nextlayerid="14" nextobjectid="63">
  <imagelayer id="1" name="CityBackground">
   <image source="Talamban.png" width="2304" height="1728"/>
  </imagelayer>
@@ -40,13 +40,13 @@
   <object id="58" name="building_06" x="1946" y="213" width="176" height="146"/>
   <object id="59" name="building_06" x="1938" y="-5" width="358" height="146"/>
  </objectgroup>
- <objectgroup id="3" name="EvacuationFence"/>
+ <objectgroup id="3" name="EvacuationFence" visible="0"/>
  <objectgroup id="4" name="EvacuationGate" visible="0">
   <object id="28" name="evacuation_gate" x="284" y="512" width="142" height="126"/>
   <object id="54" name="evacuation_gate" x="625" y="313" width="142" height="126"/>
  </objectgroup>
- <objectgroup id="5" name="BoatUnloadZone">
-  <object id="29" name="boat_unload" x="281" y="424" width="144" height="273"/>
+ <objectgroup id="5" name="BoatUnloadZone" visible="0">
+  <object id="29" name="boat_unload" x="221.129" y="529.179" width="296.105" height="150.022"/>
  </objectgroup>
  <objectgroup id="6" name="PlayerSpawn" visible="0">
   <object id="30" name="player-start" x="354" y="522">
@@ -58,7 +58,7 @@
    <point/>
   </object>
  </objectgroup>
- <objectgroup id="8" name="Civilians" visible="0">
+ <objectgroup id="8" name="Civilians">
   <object id="32" name="civilian_01" x="1192" y="648">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
@@ -115,12 +115,12 @@
    </properties>
    <point/>
   </object>
- </objectgroup>
- <objectgroup id="9" name="EvacuationZone">
+ <object id="61" name="civilian_09" x="1307.00" y="648.00"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object><object id="62" name="civilian_10" x="1606.00" y="292.00"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object></objectgroup>
+ <objectgroup id="9" name="EvacuationZone" visible="0">
   <object id="40" name="evacuation_01" x="106" y="88" width="530" height="502"/>
  </objectgroup>
- <objectgroup id="10" name="Garbage">
-  <object id="41" name="garbage_01" x="1516" y="1196">
+ <objectgroup id="10" name="Garbage" visible="0">
+  <object id="41" name="garbage_02" x="742.531" y="213.791">
    <point/>
   </object>
   <object id="42" name="garbage_02" x="2170" y="1222">
@@ -130,6 +130,9 @@
    <point/>
   </object>
   <object id="44" name="garbage_04" x="1602" y="282">
+   <point/>
+  </object>
+  <object id="60" name="garbage_01" x="1504.87" y="1173.15">
    <point/>
   </object>
  </objectgroup>
@@ -151,7 +154,7 @@
    <point/>
   </object>
  </objectgroup>
- <objectgroup id="13" name="HeavyFloodZones">
+ <objectgroup id="13" name="HeavyFloodZones" visible="0">
   <object id="47" name="heavy_north_street" x="22" y="1138" width="908" height="118"/>
   <object id="48" name="heavy_east_street" x="1656" y="1148" width="644" height="126"/>
  </objectgroup>

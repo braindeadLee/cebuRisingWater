@@ -172,10 +172,6 @@ public final class MissionResultScreen extends ScreenAdapter {
             activate(2);
             return;
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
-            activate(0);
-            return;
-        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             activate(result.isSuccess() ? 1 : 0);
             return;
@@ -228,7 +224,7 @@ public final class MissionResultScreen extends ScreenAdapter {
                 221, 374, UiTheme.WHITE);
         write(textFont, "Blocked drains unclogged:  " + result.getDrainsCleared() + " / " + result.getTotalDrains(),
                 221, 337, UiTheme.WHITE);
-        write(textFont, "Barriers deployed:  " + result.getBarriersPlaced(),
+        write(textFont, "Garbage collected:  " + result.getGarbageCleared() + " / " + result.getTotalGarbage(),
                 221, 300, UiTheme.WHITE);
 
         String extraStat = missionNumber == 2

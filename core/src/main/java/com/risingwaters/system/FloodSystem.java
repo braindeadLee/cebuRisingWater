@@ -103,7 +103,7 @@ public final class FloodSystem {
     public void addDrain(Drainage drain) { drains.add(drain); }
 
     // Loose garbage objects are consolidated into blocked drains and no longer spawned separately.
-    public void addGarbage(GarbagePile pile) { /* Consolidated into blocked drains. */ }
+    public void addGarbage(GarbagePile pile) { garbage.add(pile); }
 
     public void addBarrier(FloodBarrier barrier) { barriers.add(barrier); }
     public Array<FloodBarrier> getBarriers() { return barriers; }
@@ -275,10 +275,40 @@ public final class FloodSystem {
         }
     }
 
-    public void cancelCleaning() { /* Only volunteers unclog blocked drains. */ }
+    public void cancelCleaning() { }
+
+    public int getGarbageClearedCount() {
+        int count = 0;
+        for (GarbagePile pile : garbage) if (pile.isCleared()) count++;
+        return count;
+    }
+
+    public int getDrainsClearedCount() {
+        int count = 0;
+        for (Drainage drain : drains) if (drain.isCleared()) count++;
+        return count;
+    }
+
+    public boolean isGarbageCleared() {
+        return getGarbageClearedCount() == garbage.size;
+    }
+
+    public boolean isCleanupComplete() {
+        return isGarbageCleared() && getDrainsClearedCount() == drains.size;
+    }
+
+    // Garbage must be removed before either player or volunteers unclog drains.
+    public boolean finishManualCleanup(CleanupTarget target) {
+        if (!canCleanTarget(target)) return false;
+        target.clear();
+        message = target.getId() + " cleared!";
+        updateTarget();
+        return true;
+    }
 
     public boolean canCleanTarget(CleanupTarget target) {
-        return target instanceof Drainage && !target.isCleared();
+        return target != null && !target.isCleared()
+                && (target instanceof GarbagePile || (target instanceof Drainage && isGarbageCleared()));
     }
 
     public void finishVolunteerCleanup(CleanupTarget target) {

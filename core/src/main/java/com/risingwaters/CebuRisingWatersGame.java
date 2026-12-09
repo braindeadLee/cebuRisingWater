@@ -85,6 +85,7 @@ public class CebuRisingWatersGame extends Game {
         talambanRewardClaimed = false;
         mission2Completed = false;
         mission3Completed = false;
+        tutorialCompleted = false;
         shop.reset();
 
         save.putInteger("funds", 0);
@@ -93,6 +94,7 @@ public class CebuRisingWatersGame extends Game {
         save.putBoolean("talambanRewardClaimed", false);
         save.putBoolean("mission2Completed", false);
         save.putBoolean("mission3Completed", false);
+        save.putBoolean("tutorialCompleted", false);
         save.flush();
 
         setScreen(createMissionScreen(1));
@@ -140,7 +142,7 @@ public class CebuRisingWatersGame extends Game {
     }
 
     public void awardTalambanCompletion(int amount) {
-        funds += Math.max(0, amount);
+        if (!talambanRewardClaimed) funds += Math.max(0, amount);
         talambanRewardClaimed = true;
         hasSave = true;
         checkpointMission = Math.max(checkpointMission, 2);
@@ -153,7 +155,7 @@ public class CebuRisingWatersGame extends Game {
     }
 
     public void awardMission2Completion(int amount) {
-        funds += Math.max(0, amount);
+        if (!mission2Completed) funds += Math.max(0, amount);
         mission2Completed = true;
         hasSave = true;
         checkpointMission = Math.max(checkpointMission, 3);
@@ -166,7 +168,7 @@ public class CebuRisingWatersGame extends Game {
     }
 
     public void awardMission3Completion(int amount) {
-        funds += Math.max(0, amount);
+        if (!mission3Completed) funds += Math.max(0, amount);
         mission3Completed = true;
         hasSave = true;
         checkpointMission = TOTAL_MISSIONS;

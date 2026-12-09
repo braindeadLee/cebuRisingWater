@@ -37,7 +37,7 @@ public final class MissionSelectScreen extends ScreenAdapter {
         "BANILAD  /  Mission 2", "A.S. FORTUNA  /  Mission 3"
     };
     private static final String[] DETAILS = {
-        "Practice civilian rescue, evacuation and barriers",
+        "Practice civilian rescue, evacuation and cleanup",
         "Residential flooding and emergency response",
         "Flooded roads and blocked emergency routes",
         "Severe flooding and limited relief resources"

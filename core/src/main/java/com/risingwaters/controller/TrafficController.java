@@ -39,6 +39,27 @@ public final class TrafficController {
         if (obstacles.size == 0) throw new IllegalStateException("Mission 2 needs traffic obstacles");
     }
 
+    // Mission 3 roadblocks are placed in Java; no edits to approved TMX objects.
+    public static TrafficController forFortuna(Array<Rectangle> collisionWalls) {
+        TrafficController controller = new TrafficController(collisionWalls);
+        controller.addRoadblock("fortuna_route_a", "Market access road", 1030f, 960f, 46f, 48f, 6f);
+        controller.addRoadblock("fortuna_route_b", "Warehouse connector", 1435f, 695f, 46f, 48f, 7f);
+        controller.addRoadblock("fortuna_route_c", "Southern flooded road", 660f, 412f, 46f, 48f, 8f);
+        return controller;
+    }
+
+    private TrafficController(Array<Rectangle> collisionWalls) {
+        this.collisionWalls = collisionWalls;
+    }
+
+    private void addRoadblock(String id, String title, float centerX, float centerY,
+                              float width, float height, float seconds) {
+        Rectangle bounds = new Rectangle(centerX - width / 2f, centerY - height / 2f, width, height);
+        TrafficObstacle obstacle = new TrafficObstacle(id, title, bounds, seconds);
+        obstacles.add(obstacle);
+        collisionWalls.add(obstacle.getBounds());
+    }
+
     // Measures distance to the nearest edge of the obstacle rectangle so wide roadblocks stay reachable.
     public TrafficObstacle nearestObstacle(float x, float y) {
         TrafficObstacle nearest = null;

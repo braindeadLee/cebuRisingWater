@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="36" tilewidth="48" tileheight="48" infinite="0" nextlayerid="33" nextobjectid="69">
+<?xml version='1.0' encoding='UTF-8'?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="36" tilewidth="48" tileheight="48" infinite="0" nextlayerid="33" nextobjectid="76">
  <imagelayer id="1" name="BackgroundArt">
   <image source="Banilad.png" width="2304" height="1728"/>
  </imagelayer>
@@ -118,7 +118,7 @@
    </properties>
    <point/>
   </object>
- </objectgroup>
+ <object id="69" name="civilian_09" x="1616.60" y="243.41"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object><object id="70" name="civilian_10" x="1252.37" y="606.95"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object><object id="71" name="civilian_11" x="2180.00" y="728.00"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object><object id="72" name="civilian_12" x="348.40" y="1065.36"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object><object id="73" name="civilian_13" x="1260.02" y="1346.74"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object><object id="74" name="civilian_14" x="1599.61" y="1097.05"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object><object id="75" name="civilian_15" x="752.11" y="1549.30"><properties><property name="requiresBoat" type="bool" value="true"/><property name="rescued" type="bool" value="false"/></properties></object></objectgroup>
  <objectgroup id="10" name="Garbage" visible="0">
   <object id="41" name="garbage_01" x="747.877" y="1556.82">
    <point/>

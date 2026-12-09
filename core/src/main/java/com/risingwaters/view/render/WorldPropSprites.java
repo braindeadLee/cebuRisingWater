@@ -8,7 +8,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 public final class WorldPropSprites {
     private final Texture[] garbage = new Texture[6];
     private final Texture[] traffic = new Texture[8];
-    private final Texture barrier;
     private final Texture drain;
 
     public WorldPropSprites() {
@@ -18,7 +17,6 @@ public final class WorldPropSprites {
         for (int i = 0; i < traffic.length; i++) {
             traffic[i] = load("traffic_" + i + ".png");
         }
-        barrier = load("barrier.png");
         drain = load("drain.png");
     }
 
@@ -44,8 +42,9 @@ public final class WorldPropSprites {
         centered(batch, texture, x, y, height * texture.getWidth() / texture.getHeight(), height);
     }
 
-    public void barrier(SpriteBatch batch, float x, float y) {
-        centered(batch, barrier, x, y, 47f, 47f * barrier.getHeight() / barrier.getWidth());
+    public void trafficIcon(SpriteBatch batch, float x, float y, int index, float size) {
+        Texture texture = traffic[Math.floorMod(index, traffic.length)];
+        centered(batch, texture, x, y, size * texture.getWidth() / texture.getHeight(), size);
     }
 
     public void drain(SpriteBatch batch, float x, float y) {
@@ -55,7 +54,6 @@ public final class WorldPropSprites {
     public void dispose() {
         for (Texture texture : garbage) texture.dispose();
         for (Texture texture : traffic) texture.dispose();
-        barrier.dispose();
         drain.dispose();
     }
 }

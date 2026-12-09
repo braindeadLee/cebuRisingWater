@@ -1,32 +1,41 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="64" height="48" tilewidth="32" tileheight="32" infinite="0" nextlayerid="36" nextobjectid="2105">
+<?xml version='1.0' encoding='UTF-8'?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="64" height="48" tilewidth="32" tileheight="32" infinite="0" nextlayerid="36" nextobjectid="2129">
  <imagelayer id="1" name="BackgroundArt">
   <image source="A.S Fortuna.png" width="2048" height="1536"/>
  </imagelayer>
  <objectgroup id="2" name="BuildingCollisions" visible="0">
   <object id="2001" name="evacuation-building" x="114.91" y="75.64" width="360.73" height="221.09"/>
-  <object id="2002" name="northwest-border-homes" x="692.36" y="0" width="669.09" height="96"/>
-  <object id="2003" name="northeast-border-homes" x="1493.82" y="0" width="554.18" height="94.55"/>
-  <object id="2004" name="upper-commercial-west" x="701.09" y="100.36" width="673.45" height="253.09"/>
-  <object id="2005" name="upper-homes-east" x="1485.09" y="119.27" width="562.91" height="247.27"/>
-  <object id="2006" name="middle-shops-west" x="714.18" y="381.09" width="667.64" height="120.73"/>
-  <object id="2007" name="middle-shops-east" x="1531.64" y="375.27" width="516.36" height="132.36"/>
-  <object id="2009" name="central-plaza-north" x="698.18" y="593.45" width="657.45" height="117.82"/>
-  <object id="2010" name="central-plaza-west-side" x="690.91" y="708.36" width="109.09" height="148.36"/>
-  <object id="2011" name="central-plaza-east-side" x="1216" y="712.73" width="141.09" height="133.82"/>
-  <object id="2012" name="central-plaza-south" x="731.64" y="853.82" width="629.82" height="176"/>
-  <object id="2013" name="warehouse-top-building" x="1511.27" y="578.91" width="491.64" height="94.55"/>
-  <object id="2014" name="warehouse-bottom-office" x="1709.09" y="752" width="295.27" height="126.55"/>
-  <object id="2015" name="west-lower-shops" x="0" y="1128.73" width="567.27" height="224"/>
-  <object id="2016" name="middle-lower-shops" x="714.18" y="1133.09" width="650.18" height="232.73"/>
-  <object id="2017" name="east-lower-shops" x="1485.09" y="1141.82" width="557.09" height="228.36"/>
-  <object id="2018" name="southwest-homes" x="0" y="1415.27" width="576" height="120.73"/>
-  <object id="2019" name="south-central-homes" x="717.09" y="1416.73" width="658.91" height="119.27"/>
-  <object id="2020" name="southeast-homes" x="1480.73" y="1419.64" width="567.27" height="116.36"/>
-  <object id="2101" name="west-residential-block-1" x="0" y="599.27" width="295.27" height="171.64"/>
-  <object id="2102" name="west-residential-block-2" x="309.82" y="599.27" width="238.55" height="171.64"/>
-  <object id="2103" name="west-residential-block-3" x="0" y="849.45" width="295.27" height="177.45"/>
-  <object id="2104" name="west-residential-block-4" x="309.82" y="849.45" width="238.55" height="177.45"/>
+  <object id="2002" name="northwest-border-homes" x="714.36" y="0" width="647.09" height="96"/>
+  <object id="2003" name="northeast-border-homes" x="1493.82" y="16" width="554.18" height="94.55"/>
+  <object id="2004" name="upper-commercial-west" x="715.09" y="182.36" width="645.45" height="171.09"/>
+  <object id="2005" name="upper-homes-east" x="1723.09" y="189.27" width="160.91" height="143.27"/>
+  <object id="2006" name="middle-shops-west" x="714.18" y="415.09" width="643.64" height="86.73"/>
+  <object id="2007" name="middle-shops-east" x="1509.64" y="385.27" width="366.36" height="122.36"/>
+  <object id="2009" name="central-plaza-north" x="718.18" y="625.45" width="623.45" height="117.82"/>
+  <object id="2010" name="central-plaza-west-side" x="722.91" y="668.36" width="87.09" height="132.36"/>
+  <object id="2011" name="central-plaza-east-side" x="1264" y="712.73" width="77.09" height="97.82"/>
+  <object id="2012" name="central-plaza-south" x="731.64" y="869.82" width="385.82" height="160"/>
+  <object id="2013" name="warehouse-top-building" x="1491.27" y="924.91" width="393.64" height="94.55"/>
+  <object id="2014" name="warehouse-bottom-office" x="1701.09" y="760" width="125.27" height="126.55"/>
+  <object id="2015" name="west-lower-shops" x="0" y="1146.73" width="123.27" height="382"/>
+  <object id="2016" name="middle-lower-shops" x="726.18" y="1145.09" width="344.18" height="192.73"/>
+  <object id="2017" name="east-lower-shops" x="1763.09" y="1167.82" width="273.09" height="194.36"/>
+  <object id="2018" name="southwest-homes" x="200" y="1403.27" width="388" height="120.73"/>
+  <object id="2019" name="south-central-homes" x="717.09" y="1416.73" width="342.91" height="119.27"/>
+  <object id="2020" name="southeast-homes" x="1480.73" y="1437.64" width="567.27" height="98.36"/>
+  <object id="2101" name="west-residential-block-1" x="-6" y="629.27" width="283.27" height="171.64"/>
+  <object id="2103" name="west-residential-block-3" x="0" y="875.45" width="275.27" height="151.45"/>
+  <object id="2104" name="west-residential-block-4" x="357.82" y="651.45" width="228.55" height="375.45"/>
+  <object id="2105" name="upper-homes-east" x="1495.55" y="170.365" width="160.91" height="143.27"/>
+  <object id="2106" name="upper-homes-east" x="1963.55" y="196.365" width="90.91" height="297.27"/>
+  <object id="2107" name="upper-homes-east" x="1974.55" y="627.365" width="78.91" height="203.27"/>
+  <object id="2108" name="upper-homes-east" x="1974.55" y="904.365" width="78.91" height="119.27"/>
+  <object id="2109" name="warehouse-top-building" x="1505.18" y="614.725" width="393.64" height="94.55"/>
+  <object id="2111" name="east-lower-shops" x="1481.45" y="1156.82" width="189.09" height="194.36"/>
+  <object id="2113" name="south-central-homes" x="1140.55" y="1418.37" width="216.91" height="119.27"/>
+  <object id="2114" name="middle-lower-shops" x="1137.91" y="1155.63" width="206.18" height="192.73"/>
+  <object id="2115" name="west-lower-shops" x="199.365" y="1141" width="383.27" height="188"/>
+  <object id="2116" name="central-plaza-south" x="1201.09" y="870" width="149.82" height="160"/>
  </objectgroup>
  <objectgroup id="3" name="EvacuationFence" visible="0">
   <object id="2021" name="evac-north-fence" x="78.55" y="45.09" width="512" height="10.18"/>
@@ -38,84 +47,84 @@
   <object id="2025" name="fortuna-evacuation-safe" x="88.73" y="58.18" width="490.18" height="427.64"/>
  </objectgroup>
  <objectgroup id="5" name="EvacuationGate" visible="0">
-  <object id="2026" name="evacuation-south-gate" x="440.73" y="436.36" width="170.18" height="130.91"/>
+  <object id="2026" name="evacuation-south-gate" x="240.73" y="468.36" width="170.18" height="130.91"/>
  </objectgroup>
  <objectgroup id="6" name="BoatUnloadZone" visible="0">
-  <object id="2027" name="evacuation-unload" x="239" y="385.45" width="162" height="223"/>
+  <object id="2027" name="evacuation-unload" x="177" y="479.45" width="302" height="129"/>
  </objectgroup>
  <objectgroup id="7" name="PlayerSpawn" visible="0">
-  <object id="2028" name="player-start" x="517.82" y="424.73">
+  <object id="2028" name="player-start" x="333.82" y="400.73">
    <point/>
   </object>
  </objectgroup>
  <objectgroup id="8" name="BoatSpawn" visible="0">
-  <object id="2029" name="boat-launch" x="629.82" y="539.64">
+  <object id="2029" name="boat-launch" x="325.82" y="593.64">
    <point/>
   </object>
  </objectgroup>
  <objectgroup id="9" name="Civilians" visible="0">
-  <object id="2030" name="civilian_01" x="925.09" y="533.82">
+  <object id="2030" name="civilian_01" x="925.09" y="561.82">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2031" name="civilian_02" x="1610.18" y="539.64">
+  <object id="2031" name="civilian_02" x="1934.18" y="559.64">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2032" name="civilian_03" x="1952" y="529.45">
+  <object id="2032" name="civilian_03" x="1720" y="1407.45">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2033" name="civilian_04" x="619.64" y="746.18">
+  <object id="2033" name="civilian_04" x="63.64" y="1092.18">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2034" name="civilian_05" x="1425.45" y="788.36">
+  <object id="2034" name="civilian_05" x="1423.45" y="182.36">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2035" name="civilian_06" x="613.82" y="1053.09">
+  <object id="2035" name="civilian_06" x="665.82" y="857.09">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2036" name="civilian_07" x="1232" y="1061.82">
+  <object id="2036" name="civilian_07" x="1530" y="1101.82">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2037" name="civilian_08" x="1614.55" y="1079.27">
+  <object id="2037" name="civilian_08" x="652.55" y="119.27">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2038" name="civilian_09" x="624" y="1402.18">
+  <object id="2038" name="civilian_09" x="168" y="1382.18">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="2039" name="civilian_10" x="1426.91" y="1394.91">
+  <object id="2039" name="civilian_10" x="1098.91" y="1386.91">
    <properties>
     <property name="requiresBoat" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
- </objectgroup>
- <objectgroup id="10" name="Garbage">
+ <object id="2119" name="civilian_11" x="1040.09" y="561.82"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2120" name="civilian_12" x="1934.18" y="669.64"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2121" name="civilian_13" x="1835.00" y="1407.45"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2122" name="civilian_14" x="178.64" y="1092.18"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2123" name="civilian_15" x="1423.45" y="292.36"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2124" name="civilian_16" x="665.82" y="967.09"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2125" name="civilian_17" x="1645.00" y="1101.82"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2126" name="civilian_18" x="652.55" y="229.27"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2127" name="civilian_19" x="168.00" y="1267.18"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object><object id="2128" name="civilian_20" x="1213.91" y="1386.91"><properties><property name="requiresBoat" type="bool" value="true"/></properties></object></objectgroup>
+ <objectgroup id="10" name="Garbage" visible="0">
   <object id="2040" name="garbage_01" x="1230.55" y="546.91">
    <point/>
   </object>
@@ -126,6 +135,12 @@
    <point/>
   </object>
   <object id="2043" name="garbage_04" x="1960.73" y="1083.64">
+   <point/>
+  </object>
+  <object id="2117" name="garbage_05" x="1688" y="170">
+   <point/>
+  </object>
+  <object id="2118" name="garbage_06" x="90" y="584">
    <point/>
   </object>
  </objectgroup>
@@ -163,14 +178,14 @@
  <objectgroup id="14" name="TrafficRoutes" visible="0"/>
  <objectgroup id="15" name="LandslideZones" visible="0"/>
  <objectgroup id="30" name="SupplyStations">
-  <object id="2050" name="main-relief-warehouse" x="1645.09" y="722.91">
+  <object id="2050" name="main-relief-warehouse" x="1615.09" y="778.91">
    <properties>
     <property name="label" value="Main relief warehouse"/>
     <property name="stock" type="int" value="4"/>
    </properties>
    <point/>
   </object>
-  <object id="2051" name="field-supply-outpost" x="1877.82" y="938.18">
+  <object id="2051" name="field-supply-outpost" x="1611.82" y="872.18">
    <properties>
     <property name="label" value="Field supply outpost"/>
     <property name="stock" type="int" value="4"/>
@@ -179,7 +194,7 @@
   </object>
  </objectgroup>
  <objectgroup id="31" name="EmergencyZones" visible="0">
-  <object id="2052" name="sector-west" x="622.55" y="994.91">
+  <object id="2052" name="sector-west" x="1700.55" y="326.91">
    <properties>
     <property name="cost" type="int" value="2"/>
     <property name="label" value="Western neighborhood"/>
@@ -187,7 +202,7 @@
    </properties>
    <point/>
   </object>
-  <object id="2053" name="sector-central" x="1083.64" y="1064.73">
+  <object id="2053" name="sector-central" x="565.64" y="1378.73">
    <properties>
     <property name="cost" type="int" value="2"/>
     <property name="label" value="Central commercial sector"/>
@@ -195,7 +210,7 @@
    </properties>
    <point/>
   </object>
-  <object id="2054" name="sector-east" x="1902.55" y="1089.45">
+  <object id="2054" name="sector-east" x="1642.55" y="1399.45">
    <properties>
     <property name="cost" type="int" value="2"/>
     <property name="label" value="Eastern flood sector"/>

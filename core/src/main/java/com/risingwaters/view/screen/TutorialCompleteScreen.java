@@ -164,7 +164,7 @@ public final class TutorialCompleteScreen extends ScreenAdapter {
                 : "Practice your rescue skills and try again.", 640, 430, UiTheme.WHITE);
         center(bodyFont, success ? "RESCUE FUNDAMENTALS MASTERED" : "TUTORIAL NOT COMPLETED",
                 640, 374, success ? UiTheme.GOLD : UiTheme.MUTED);
-        center(bodyFont, "Boat launch  /  Civilian rescue  /  Current barriers  /  Boat repair",
+        center(bodyFont, "Boat launch  /  Civilian rescue  /  Garbage and drainage cleanup  /  Boat repair",
                 640, 314, UiTheme.MUTED);
         center(buttonFont, success ? "REPLAY TUTORIAL" : "TRY AGAIN",
                 actions[0].x + actions[0].width / 2f, 180, UiTheme.WHITE);

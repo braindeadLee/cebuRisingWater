@@ -26,11 +26,11 @@ public final class ShopScreen extends ScreenAdapter {
     private static final float LEFT = 112f;
     private static final float ROW_X = 136f;
     private static final float ROW_W = 1008f;
-    private static final float ROW_H = 61f;
-    private static final float ROW_STEP = 70f;
-    private static final float ROW_TOP = 510f;
+    private static final float ROW_H = 70f;
+    private static final float ROW_STEP = 84f;
+    private static final float ROW_TOP = 448f;
     private static final String[] ICONS = {
-        "capacity", "speed", "health", "repair", "barrier", "volunteer"
+        "capacity", "speed", "health", "repair"
     };
     private static final Color PANEL = Color.valueOf("0C2235");
     private static final Color ROW = Color.valueOf("173344");
@@ -231,7 +231,7 @@ public final class ShopScreen extends ScreenAdapter {
         drawText(titleFont, "RESPONSE EQUIPMENT SHOP", ROW_X + 26, 650, UiTheme.WHITE);
         drawText(bodyFont, "FUNDS", ROW_X + 28, 596, UiTheme.WHITE);
         drawText(labelFont, formatFunds(game.getFunds()), ROW_X + 111, 597, UiTheme.GOLD);
-        drawText(smallFont, "Choose an upgrade  |  Keys 1 to 6", ROW_X + 735, 597, UiTheme.MUTED);
+        drawText(smallFont, "Choose an upgrade  |  Keys 1 to 4", ROW_X + 735, 597, UiTheme.MUTED);
 
         for (int i = 0; i < upgradeCount; i++) {
             Shop.Upgrade upgrade = shop.getUpgrades().get(i);

@@ -8,8 +8,8 @@ import com.badlogic.gdx.utils.Array;
 
 // Supplies are limited, so the player chooses which neighborhood to help first.
 public final class ResourceController {
-    private static final float RANGE = 120f;
-    public static final int MAX_CARRY = 1;
+    private static final float RANGE = 175f;
+    public static final int MAX_CARRY = 2;
 
     public static final class SupplyStation {
         public final String label;
@@ -45,7 +45,7 @@ public final class ResourceController {
     private int carrying;
     private int bonus;
     private int completed;
-    private String message = "J near a yellow depot to collect a supply; K near a relief zone to deliver.";
+    private String message = "Press J near a supply depot (up to 2), then K near an emergency zone.";
 
     public ResourceController(TiledMap map) {
         MapLayer depots = map.getLayers().get("SupplyStations");
@@ -84,22 +84,27 @@ public final class ResourceController {
 
     public boolean collect(float x, float y) {
         if (carrying >= MAX_CARRY) {
-            message = "Already carrying 1 relief supply. Deliver it first (K).";
+            message = "Carrying 2/2 relief supplies. Deliver with K.";
             return false;
         }
+        SupplyStation closest = null;
+        float best = RANGE * RANGE;
         for (SupplyStation s : stations) {
-            if (!near(s.position, x, y)) continue;
-            if (s.stock <= 0) {
-                message = s.label + " has no supplies left.";
-                return false;
+            if (s.stock <= 0) continue;
+            float distance = s.position.dst2(x, y);
+            if (distance <= best) {
+                closest = s;
+                best = distance;
             }
-            s.stock--;
-            carrying++;
-            message = "Collected 1 relief supply from " + s.label + ". Deliver with K.";
-            return true;
         }
-        message = "Move closer to a yellow supply depot and press J.";
-        return false;
+        if (closest == null) {
+            message = "Move closer to a supply depot and press J.";
+            return false;
+        }
+        closest.stock--;
+        carrying++;
+        message = "Loaded relief supplies " + carrying + "/" + MAX_CARRY + ". Use K to deliver.";
+        return true;
     }
 
     public void deliver(float x, float y) {

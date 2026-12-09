@@ -19,6 +19,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.risingwaters.CebuRisingWatersGame;
 import com.risingwaters.view.ui.UiTheme;
+import com.risingwaters.view.effect.LoopingMenuBackground;
 
 /** Main menu with campaign save controls, isolated tutorial entry, and overwrite prompt. */
 public final class MainMenuScreen extends ScreenAdapter {
@@ -39,7 +40,7 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final FitViewport viewport = new FitViewport(WIDTH, HEIGHT, camera);
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
-    private final Texture background = new Texture(Gdx.files.internal("images/main-menu-bg.png"));
+    private final LoopingMenuBackground background = new LoopingMenuBackground();
     private final Texture logo = new Texture(Gdx.files.internal(MENU_PATH + "title.png"));
     private final Texture frame = new Texture(Gdx.files.internal(MENU_PATH + "menu_frame.png"));
     private final BitmapFont buttonFont;
@@ -92,7 +93,6 @@ public final class MainMenuScreen extends ScreenAdapter {
 
     public MainMenuScreen(CebuRisingWatersGame game) {
         this.game = game;
-        background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         logo.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         frame.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
@@ -234,7 +234,7 @@ public final class MainMenuScreen extends ScreenAdapter {
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        batch.draw(background, 0, 0, WIDTH, HEIGHT);
+        background.render(batch, delta, WIDTH, HEIGHT);
         batch.draw(logo, 290, 490, 700, 210);
         batch.draw(frame, 409, 62, 462, 410);
         batch.end();

@@ -3,7 +3,7 @@ package com.risingwaters.mission;
 import com.risingwaters.controller.RescueController;
 import com.risingwaters.controller.TrafficController;
 import com.risingwaters.model.Drainage;
-import com.risingwaters.model.FloodBarrier;
+import com.risingwaters.model.GarbagePile;
 import com.risingwaters.model.RescueBoat;
 import com.risingwaters.system.FloodSystem;
 
@@ -11,15 +11,21 @@ import com.risingwaters.system.FloodSystem;
 public final class BaniladColonMission extends Mission {
     private final TrafficController traffic;
     private final MissionObjective rescueGoal;
+    private final MissionObjective garbageObjective;
+    private final MissionObjective drainageObjective;
     private final MissionObjective routeGoal;
 
     public BaniladColonMission(RescueController rescue, FloodSystem flood, TrafficController traffic) {
-        super("When the Roads Disappear: Banilad / Colon");
+        super("When the Roads Disappear: Banilad / Colon", 360f);
         this.traffic = traffic;
         rescueGoal = new MissionObjective("Rescue as many civilians as possible",
                 rescue.getCivilianCount());
         routeGoal = new MissionObjective("Clear traffic obstacles", traffic.getTotalCount());
         objectives.add(rescueGoal);
+        garbageObjective = new MissionObjective("Remove garbage", flood.getGarbage().size);
+        drainageObjective = new MissionObjective("Unclog drainage", flood.getDrains().size);
+        objectives.add(garbageObjective);
+        objectives.add(drainageObjective);
         objectives.add(routeGoal);
     }
 
@@ -29,6 +35,8 @@ public final class BaniladColonMission extends Mission {
         if (isFinished()) return;
         tick(delta);
         rescueGoal.setProgress(rescue.getEvacuatedCount());
+        garbageObjective.setProgress(flood.getGarbageClearedCount());
+        drainageObjective.setProgress(flood.getDrainsClearedCount());
         routeGoal.setProgress(traffic.getClearedCount());
 
         int total = rescue.getCivilianCount();
@@ -38,13 +46,15 @@ public final class BaniladColonMission extends Mission {
             fail("The responder did not survive the floodwaters...");
         } else if (!boat.canMove()) {
             fail("Your rescue boat was destroyed...");
-        } else if (rescue.isComplete() && routeGoal.isDone()) {
+        } else if (rescue.isComplete() && routeGoal.isDone() && flood.isCleanupComplete()) {
             succeed();
         } else if (isTimeUp()) {
             boolean savedEnough = total > 0 && saved * 2 >= total;
             boolean routesDone = routeGoal.isDone();
-            if (savedEnough && routesDone) {
+            if (savedEnough && routesDone && flood.isCleanupComplete()) {
                 succeed();
+            } else if (!flood.isCleanupComplete()) {
+                fail("Garbage and drainage cleanup was not completed...");
             } else if (!routesDone && !savedEnough) {
                 fail("The traffic obstacles were not cleared and too few people were saved...");
             } else if (!routesDone) {
@@ -61,8 +71,6 @@ public final class BaniladColonMission extends Mission {
         if (!isFinished()) throw new IllegalStateException("Mission still active");
         int drainsCleared = 0;
         for (Drainage d : flood.getDrains()) if (d.isCleared()) drainsCleared++;
-        int barriers = 0;
-        for (FloodBarrier b : flood.getBarriers()) if (b.isPlaced()) barriers++;
         boolean won = getStatus() == Status.SUCCESS;
         int reward = won
                 ? 500 + rescueGoal.getProgress() * 80 + routeGoal.getProgress() * 90
@@ -74,9 +82,9 @@ public final class BaniladColonMission extends Mission {
                 : getFailureReason();
         return new MissionResult(won, reason,
                 rescueGoal.getProgress(), rescueGoal.getTarget(),
-                0, 0,
+                flood.getGarbageClearedCount(), flood.getGarbage().size,
                 drainsCleared, flood.getDrains().size,
-                barriers, Math.max(0, startingKits - repairKits),
+                0, Math.max(0, startingKits - repairKits),
                 0, playerHealth,
                 Math.round(boat.getHealth()), getElapsed(), reward);
     }

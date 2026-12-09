@@ -8,8 +8,6 @@ public final class Shop {
     public static final int BOAT_SPEED = 1;
     public static final int BOAT_HEALTH = 2;
     public static final int REPAIR_SUPPLIES = 3;
-    public static final int BARRIER_SUPPLIES = 4;
-    public static final int VOLUNTEERS = 5;
 
     private final Preferences save;
     private final Array<Upgrade> upgrades = new Array<>();
@@ -21,8 +19,6 @@ public final class Shop {
         upgrades.add(new Upgrade("Boat speed", "Boat moves 15% faster per level", 250, 3));
         upgrades.add(new Upgrade("Boat health", "Boat starts with 25 more HP", 250, 3));
         upgrades.add(new Upgrade("Repair supplies", "One extra repair kit each mission", 180, 2));
-        upgrades.add(new Upgrade("Barrier supplies", "One extra current barrier each mission", 180, 2));
-        upgrades.add(new Upgrade("Volunteers", "Recruit a volunteer to unclog blocked drains", 400, 3));
     }
 
     public Array<Upgrade> getUpgrades() { return upgrades; }
@@ -30,6 +26,7 @@ public final class Shop {
     public int getLevel(int type) { return save.getInteger("upgrade_" + type, 0); }
 
     public int getCost(int type) {
+        if (type < 0 || type >= upgrades.size) return Integer.MAX_VALUE;
         Upgrade upgrade = upgrades.get(type);
         return upgrade.getBaseCost() * (getLevel(type) + 1);
     }
