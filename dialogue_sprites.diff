@@ -1,0 +1,11 @@
+diff --git a/core/src/main/java/com/risingwaters/view/render/GameSprites.java b/core/src/main/java/com/risingwaters/view/render/GameSprites.java
+index 006ae5a..ac63a46 100644
+--- a/core/src/main/java/com/risingwaters/view/render/GameSprites.java
++++ b/core/src/main/java/com/risingwaters/view/render/GameSprites.java
+@@ -151,4 +151,4 @@ public final class GameSprites implements Disposable {
+         if (variant == 2) return AudioManager.CivilianVoice.OLD;  // civilian_b.png
+         return AudioManager.CivilianVoice.MALE;                       // civilian_c.png
+     }
+-}
+\ No newline at end of file
++}

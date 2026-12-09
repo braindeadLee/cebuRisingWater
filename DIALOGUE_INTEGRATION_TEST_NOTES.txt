@@ -1,0 +1,29 @@
+DIALOGUE INTEGRATION - BASED ON 399a1e4
+Only updates:
+  TalambanGameScreen.java - dialogue integration
+  tutorial_missions_1_3.txt - Vince's script adjusted to the FINAL mechanics
+Uses the three Vince files you ALREADY copied on your integration branch:
+  assets/ui/captain_portrait.png
+  core/src/main/java/com/risingwaters/view/dialogue/DialogueScript.java
+  assets/dialogue/tutorial_missions_1_3.txt (replaced with corrected script)
+
+The patch does not change any TMX, mission controller, menu, or sprites renderer.
+
+Extract into C:\GameProjects so the cebu-rising-water-libgdx folder merges.
+Then compile:
+  .\gradlew.bat :core:compileJava
+  .\gradlew.bat lwjgl3:run
+Test Tutorial and all three missions, including win/lose and dialogue Space/Enter.
+Gameplay and timer are expected to pause during dialogue.
+No local Gradle build was possible; DO NOT COMMIT until Windows run passes.
+
+Only after testing:
+  git add assets/dialogue/tutorial_missions_1_3.txt
+  git add assets/ui/captain_portrait.png
+  git add core/src/main/java/com/risingwaters/view/dialogue/DialogueScript.java
+  git add core/src/main/java/com/risingwaters/view/screen/TalambanGameScreen.java
+  git diff --cached --stat
+  git commit -m "feat: integrate Vince dialogue with current gameplay"
+  git push -u origin integrate-final-dialogues
+Then open a PR into main.
+Never merge Vince's entire outdated branch over current main.

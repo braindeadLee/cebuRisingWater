@@ -1,0 +1,525 @@
+diff --git a/core/src/main/java/com/risingwaters/view/screen/TalambanGameScreen.java b/core/src/main/java/com/risingwaters/view/screen/TalambanGameScreen.java
+index e2b1bbf..1e75042 100644
+--- a/core/src/main/java/com/risingwaters/view/screen/TalambanGameScreen.java
++++ b/core/src/main/java/com/risingwaters/view/screen/TalambanGameScreen.java
+@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
+ import com.badlogic.gdx.graphics.GL20;
+ import com.badlogic.gdx.graphics.OrthographicCamera;
+ import com.badlogic.gdx.graphics.Pixmap;
++import com.badlogic.gdx.graphics.Texture;
+ import com.badlogic.gdx.graphics.g2d.BitmapFont;
+ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+@@ -24,6 +25,7 @@ import com.badlogic.gdx.math.Rectangle;
+ import com.badlogic.gdx.math.Vector2;
+ import com.badlogic.gdx.math.Vector3;
+ import com.badlogic.gdx.utils.Array;
++import com.badlogic.gdx.utils.Align;
+ import com.badlogic.gdx.utils.ScreenUtils;
+ import com.badlogic.gdx.utils.viewport.FitViewport;
+ import com.badlogic.gdx.utils.viewport.ScreenViewport;
+@@ -53,6 +55,7 @@ import com.risingwaters.shop.Shop;
+ import com.risingwaters.system.FloodSystem;
+ import com.risingwaters.view.render.GameSprites;
+ import com.risingwaters.view.render.WorldPropSprites;
++import com.risingwaters.view.dialogue.DialogueScript;
+ 
+ // Shared rescue gameplay screen for the tutorial and the first three missions.
+ public class TalambanGameScreen extends ScreenAdapter {
+@@ -132,6 +135,7 @@ public class TalambanGameScreen extends ScreenAdapter {
+ 
+     private final int missionNumber;
+     private final boolean tutorial;
++    private final boolean missionOne;
+     private final boolean missionTwo;
+     private final boolean missionThree;
+     private ResourceController resources;
+@@ -142,6 +146,33 @@ public class TalambanGameScreen extends ScreenAdapter {
+     private boolean tutorialRepaired;
+     private boolean tutorialBarrier;
+     private boolean tutorialBoatDamaged;
++    private final Array<String> dialogueQueue = new Array<>();
++    private String[] activeDialogueLines = new String[0];
++    private int activeDialogueLine;
++    private boolean dialoguePaused;
++    private boolean dialogueFinishSectionQueued;
++    private boolean tutorialRescueDialogueQueued;
++    private boolean tutorialBoatDialogueQueued;
++    private boolean tutorialBarrierDialogueQueued;
++    private boolean tutorialRepairDialogueQueued;
++    private boolean tutorialCleanupDialogueQueued;
++    private boolean missionOneRescueDialogueQueued;
++    private boolean missionOneBarrierDialogueQueued;
++    private boolean missionOneCleanupDialogueQueued;
++    private boolean missionTwoRescueDialogueQueued;
++    private boolean missionTwoFirstRoadDialogueQueued;
++    private boolean missionTwoAllRoadsDialogueQueued;
++    private boolean missionTwoCleanupDialogueQueued;
++    private int missionTwoLastRoadCount;
++    private boolean missionThreeRescueDialogueQueued;
++    private boolean missionThreeCollectionDialogueQueued;
++    private boolean missionThreeDeliveryDialogueQueued;
++    private boolean missionThreeSectorsDialogueQueued;
++    private boolean missionThreeCleanupDialogueQueued;
++    private boolean missionOneFloodDialogueQueued;
++    private boolean missionTwoFloodDialogueQueued;
++    private boolean missionThreeFloodDialogueQueued;
++    private int missionThreeLastCompletedSectors;
+ 
+     private final CebuRisingWatersGame game;
+     private TiledMap map;
+@@ -166,6 +197,8 @@ public class TalambanGameScreen extends ScreenAdapter {
+     private BitmapFont healthFont;
+     private BitmapFont abilityKeyFont;
+     private BitmapFont abilityLabelFont;
++    private Texture captainPortrait;
++    private DialogueScript dialogueScript;
+     private final GlyphLayout glyph = new GlyphLayout();
+     private final Vector3 projVec = new Vector3();
+     private final Vector2 promptScreenPos = new Vector2();
+@@ -242,6 +275,7 @@ public class TalambanGameScreen extends ScreenAdapter {
+         this.game = game;
+         this.missionNumber = missionNumber;
+         this.tutorial = missionNumber == 0;
++        this.missionOne = missionNumber == 1;
+         this.missionTwo = missionNumber == 2;
+         this.missionThree = missionNumber == 3;
+ 
+@@ -260,6 +294,10 @@ public class TalambanGameScreen extends ScreenAdapter {
+         props = new WorldPropSprites();
+         batch = new SpriteBatch();
+         initFonts();
++        dialogueScript = new DialogueScript(
++                Gdx.files.internal("dialogue/tutorial_missions_1_3.txt").readString("UTF-8"));
++        captainPortrait = new Texture(Gdx.files.internal("ui/captain_portrait.png"));
++        captainPortrait.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+ 
+         loadBuildingCollisions();
+         loadGateAreas();
+@@ -287,6 +325,168 @@ public class TalambanGameScreen extends ScreenAdapter {
+         configureCameraZoom();
+         snapCameraToTarget();
+         hudViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
++        queueDialogueSection(tutorial ? "tutorial.opening"
++                : missionOne ? "mission1.opening"
++                : missionTwo ? "mission2.opening" : "mission3.opening");
++    }
++
++    private void queueDialogueSection(String sectionName) {
++        if (dialoguePaused || dialogueQueue.size > 0) {
++            dialogueQueue.add(sectionName);
++            return;
++        }
++        showDialogueSection(sectionName);
++    }
++
++    private void showDialogueSection(String sectionName) {
++        activeDialogueLines = dialogueScript.getSection(sectionName);
++        if (activeDialogueLines.length == 0) {
++            Gdx.app.error("Dialogue", "Dialogue section not found or empty: " + sectionName);
++            dialoguePaused = false;
++            return;
++        }
++        activeDialogueLine = 0;
++        dialoguePaused = true;
++    }
++
++    private boolean hasQueuedDialogue() {
++        return dialoguePaused || dialogueQueue.size > 0;
++    }
++
++    private void advanceDialogue() {
++        if (!dialoguePaused || (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)
++                && !Gdx.input.isKeyJustPressed(Input.Keys.ENTER))) return;
++
++        activeDialogueLine++;
++        if (activeDialogueLine >= activeDialogueLines.length) {
++            dialoguePaused = false;
++            activeDialogueLines = new String[0];
++            if (dialogueQueue.size > 0) showDialogueSection(dialogueQueue.removeIndex(0));
++        }
++    }
++
++    private void updateDialogueMilestones(boolean flashFloodStarted) {
++        if (flashFloodStarted) {
++            if (missionOne && !missionOneFloodDialogueQueued) {
++                missionOneFloodDialogueQueued = true;
++                queueDialogueSection("mission1.flood");
++            } else if (missionTwo && !missionTwoFloodDialogueQueued) {
++                missionTwoFloodDialogueQueued = true;
++                queueDialogueSection("mission2.flood");
++            } else if (missionThree && !missionThreeFloodDialogueQueued) {
++                missionThreeFloodDialogueQueued = true;
++                queueDialogueSection("mission3.flood");
++            }
++        }
++
++        if (tutorial) {
++            if (!tutorialWalked && tutorialCheckpoint.contains(centerX(), centerY())) {
++                tutorialWalked = true;
++                queueDialogueSection("tutorial.checkpoint");
++            }
++            if (tutorialLaunched && !tutorialBoatDialogueQueued) {
++                tutorialBoatDialogueQueued = true;
++                queueDialogueSection("tutorial.boat");
++            }
++            if (rescue.isComplete() && !tutorialRescueDialogueQueued) {
++                tutorialRescueDialogueQueued = true;
++                queueDialogueSection("tutorial.rescue");
++            }
++            if (tutorialBarrier && !tutorialBarrierDialogueQueued) {
++                tutorialBarrierDialogueQueued = true;
++                queueDialogueSection("tutorial.barrier");
++            }
++            if (tutorialBarrierDialogueQueued && tutorialRepaired && !tutorialRepairDialogueQueued) {
++                tutorialRepairDialogueQueued = true;
++                queueDialogueSection("tutorial.repair");
++            }
++            if (tutorialBarrier && tutorialRepaired && flood.allClean()
++                    && !tutorialCleanupDialogueQueued) {
++                tutorialCleanupDialogueQueued = true;
++                queueDialogueSection("tutorial.cleanup");
++            }
++            return;
++        }
++
++        if (missionOne && rescue.isComplete() && !missionOneRescueDialogueQueued) {
++            missionOneRescueDialogueQueued = true;
++            queueDialogueSection("mission1.rescue");
++        }
++        if (missionOne && !missionOneBarrierDialogueQueued) {
++            for (Drainage drain : flood.getDrains()) {
++                if (flood.isDrainProtected(drain)) {
++                    missionOneBarrierDialogueQueued = true;
++                    queueDialogueSection("mission1.barrier");
++                    break;
++                }
++            }
++        }
++        if (missionOne && flood.allClean() && !missionOneCleanupDialogueQueued) {
++            missionOneCleanupDialogueQueued = true;
++            queueDialogueSection("mission1.cleanup");
++        }
++
++        if (missionTwo) {
++            if (rescue.isComplete() && !missionTwoRescueDialogueQueued) {
++                missionTwoRescueDialogueQueued = true;
++                queueDialogueSection("mission2.rescue");
++            }
++            int cleared = traffic.getClearedCount();
++            if (cleared > missionTwoLastRoadCount) {
++                missionTwoLastRoadCount = cleared;
++                if (!missionTwoFirstRoadDialogueQueued) {
++                    missionTwoFirstRoadDialogueQueued = true;
++                    queueDialogueSection("mission2.first_road");
++                }
++                if (traffic.allClear() && !missionTwoAllRoadsDialogueQueued) {
++                    missionTwoAllRoadsDialogueQueued = true;
++                    queueDialogueSection("mission2.all_roads");
++                }
++            }
++            if (flood.allClean() && !missionTwoCleanupDialogueQueued) {
++                missionTwoCleanupDialogueQueued = true;
++                queueDialogueSection("mission2.cleanup");
++            }
++        }
++
++        if (missionThree) {
++            if (rescue.isComplete() && !missionThreeRescueDialogueQueued) {
++                missionThreeRescueDialogueQueued = true;
++                queueDialogueSection("mission3.rescue");
++            }
++            if (resources.getCarrying() > 0 && !missionThreeCollectionDialogueQueued) {
++                missionThreeCollectionDialogueQueued = true;
++                queueDialogueSection("mission3.first_supply");
++            }
++            boolean anyDelivery = false;
++            for (ResourceController.EmergencyZone zone : resources.getZones()) {
++                if (zone.delivered > 0) { anyDelivery = true; break; }
++            }
++            if (anyDelivery && !missionThreeDeliveryDialogueQueued) {
++                missionThreeDeliveryDialogueQueued = true;
++                queueDialogueSection("mission3.first_delivery");
++            }
++            if (resources.getCompleted() > missionThreeLastCompletedSectors) {
++                missionThreeLastCompletedSectors = resources.getCompleted();
++                if (resources.getCompleted() == resources.getTotal() && !missionThreeSectorsDialogueQueued) {
++                    missionThreeSectorsDialogueQueued = true;
++                    queueDialogueSection("mission3.sectors");
++                }
++            }
++            if (resources.getCompleted() == resources.getTotal() && flood.allClean()
++                    && !missionThreeCleanupDialogueQueued) {
++                missionThreeCleanupDialogueQueued = true;
++                queueDialogueSection("mission3.cleanup");
++            }
++        }
++    }
++
++    private String finishDialogueSection() {
++        if (tutorial) return mission.getStatus() == Mission.Status.SUCCESS
++                ? "tutorial.success" : "tutorial.failure";
++        if (missionOne) return mission.getStatus() == Mission.Status.SUCCESS ? "mission1.success" : "mission1.failure";
++        if (missionTwo) return mission.getStatus() == Mission.Status.SUCCESS ? "mission2.success" : "mission2.failure";
++        return mission.getStatus() == Mission.Status.SUCCESS ? "mission3.success" : "mission3.failure";
+     }
+ 
+     @Override
+@@ -1202,49 +1402,61 @@ public class TalambanGameScreen extends ScreenAdapter {
+         if (Gdx.input.isKeyJustPressed(Input.Keys.F3)) collisionDebug = !collisionDebug;
+         if (Gdx.input.isKeyJustPressed(Input.Keys.F4)) floodDebug = !floodDebug;
+ 
++        advanceDialogue();
+         float step = Math.min(delta, 1f / 30f);
+-        if (bannerTimer > 0f) bannerTimer = Math.max(0f, bannerTimer - step);
++        MissionResult finishedResult = null;
+ 
+-        wasFlashFloodActive = flashFlood.isActive();
+-        flashFlood.update(step, !tutorial && !rescue.isComplete() && flood.getDepth() > 0.4f);
+-        game.getAudio().setFlashFloodActive(flashFlood.isActive());
+-        if (!wasFlashFloodActive && flashFlood.isActive()) {
+-            spawnPopup(pick(FLOOD_SURGE_QUIPS), activeTargetX(), activeTargetY(), ORANGE_WARN);
+-        }
+-        flood.setSurgeBonus(flashFlood.getSurgeAmount());
++        if (!hasQueuedDialogue()) {
++            if (bannerTimer > 0f) bannerTimer = Math.max(0f, bannerTimer - step);
+ 
+-        if (!mission.isFinished()) handleBoatControls(step);
+-        if (tutorial && !tutorialWalked && tutorialCheckpoint.contains(centerX(), centerY())) {
+-            tutorialWalked = true;
+-        }
++            wasFlashFloodActive = flashFlood.isActive();
++            flashFlood.update(step, !tutorial && !rescue.isComplete() && flood.getDepth() > 0.4f);
++            game.getAudio().setFlashFloodActive(flashFlood.isActive());
++            boolean flashFloodStarted = !wasFlashFloodActive && flashFlood.isActive();
++            if (flashFloodStarted) spawnPopup(pick(FLOOD_SURGE_QUIPS), activeTargetX(), activeTargetY(), ORANGE_WARN);
++            flood.setSurgeBonus(flashFlood.getSurgeAmount());
+ 
+-        boolean equipmentDone = !tutorial || (tutorialWalked && tutorialLaunched
+-                && tutorialBarrier && tutorialRepaired);
+-        if (equipmentDone || playerHealth <= 0 || !boat.canMove() || mission.isTimeUp()) {
+-            mission.update(step, rescue, flood, boat, playerHealth);
+-        } else {
+-            mission.tick(step);
+-            if (mission instanceof TalambanMission) {
+-                ((TalambanMission) mission).syncProgress(rescue, flood);
+-            }
+-        }
++            if (!mission.isFinished()) handleBoatControls(step);
++            updateDialogueMilestones(flashFloodStarted);
+ 
+-        game.getAudio().setBoatMotorActive(drivingBoat && !mission.isFinished());
+-        game.getAudio().syncMoraleBoostLoop(drivingBoat && moraleBoost.isActive(), moraleBoost.getRemaining());
++            if (!hasQueuedDialogue()) {
++                boolean equipmentDone = !tutorial || (tutorialWalked && tutorialLaunched
++                        && tutorialBarrier && tutorialRepaired);
++                if (equipmentDone || playerHealth <= 0 || !boat.canMove() || mission.isTimeUp()) {
++                    mission.update(step, rescue, flood, boat, playerHealth);
++                } else {
++                    mission.tick(step);
++                    if (mission instanceof TalambanMission) {
++                        ((TalambanMission) mission).syncProgress(rescue, flood);
++                    }
++                }
++            }
+ 
+-        // Finish drawing this exact camera view before showing the result overlay.
+-        MissionResult finishedResult = null;
+-        if (mission.isFinished()) {
+-            game.getAudio().stopLevelAmbience();
+-            finishedResult = mission.makeResult(rescue, flood, boat, playerHealth, repairKits,
+-                    2 + game.getShop().getLevel(Shop.REPAIR_SUPPLIES),
+-                    4 + game.getShop().getLevel(Shop.CLEANUP_TOOLS));
++            if (mission.isFinished() && !dialogueFinishSectionQueued) {
++                dialogueFinishSectionQueued = true;
++                queueDialogueSection(finishDialogueSection());
++            }
++            game.getAudio().setBoatMotorActive(drivingBoat && !mission.isFinished() && !hasQueuedDialogue());
++            game.getAudio().syncMoraleBoostLoop(drivingBoat && moraleBoost.isActive() && !hasQueuedDialogue(),
++                    moraleBoost.getRemaining());
++
++            if (mission.isFinished() && !hasQueuedDialogue()) {
++                game.getAudio().stopLevelAmbience();
++                finishedResult = mission.makeResult(rescue, flood, boat, playerHealth, repairKits,
++                        2 + game.getShop().getLevel(Shop.REPAIR_SUPPLIES),
++                        4 + game.getShop().getLevel(Shop.CLEANUP_TOOLS));
++            }
++        } else {
++            game.getAudio().setBoatMotorActive(false);
++            game.getAudio().syncMoraleBoostLoop(false, moraleBoost.getRemaining());
+         }
+ 
+-        spriteTime += Math.min(delta, 0.05f);
+-        updateCamera(step);
+-        updateContextPrompt(step);
+-        updatePopups(step);
++        if (!hasQueuedDialogue()) {
++            spriteTime += Math.min(delta, 0.05f);
++            updateCamera(step);
++            updateContextPrompt(step);
++            updatePopups(step);
++        }
+         computeOffscreenMarkers();
+ 
+         // World Pass
+@@ -1263,14 +1475,7 @@ public class TalambanGameScreen extends ScreenAdapter {
+         drawWorldProgressBars();
+         drawCivilianStruggleEffects();
+ 
+-        if (tutorial && !tutorialWalked) {
+-            shapes.setProjectionMatrix(camera.combined);
+-            shapes.begin(ShapeRenderer.ShapeType.Line);
+-            shapes.setColor(Color.YELLOW);
+-            shapes.rect(tutorialCheckpoint.x, tutorialCheckpoint.y,
+-                    tutorialCheckpoint.width, tutorialCheckpoint.height);
+-            shapes.end();
+-        }
++        drawTutorialGuides();
+         if (floodDebug) {
+             shapes.setProjectionMatrix(camera.combined);
+             shapes.begin(ShapeRenderer.ShapeType.Line);
+@@ -1298,6 +1503,7 @@ public class TalambanGameScreen extends ScreenAdapter {
+         drawHudShapes();
+         drawHudSpritesAndText();
+         drawLightningFlash();
++        drawDialogueOverlay();
+ 
+         if (finishedResult != null) {
+             // Capture once after the final world and HUD pass; never during normal play.
+@@ -1871,6 +2077,121 @@ public class TalambanGameScreen extends ScreenAdapter {
+         batch.end();
+     }
+ 
++    private void drawDialogueOverlay() {
++        if (!dialoguePaused || activeDialogueLine >= activeDialogueLines.length) return;
++        float screenW = Gdx.graphics.getWidth();
++        float uiScale = Math.max(0.75f, Math.min(Gdx.graphics.getHeight() / 900f, 1.35f));
++        float panelX = 24f * uiScale;
++        float panelY = 24f * uiScale;
++        float panelW = screenW - panelX * 2f;
++        float panelH = 172f * uiScale;
++
++        shapes.setProjectionMatrix(hudCamera.combined);
++        Gdx.gl.glEnable(GL20.GL_BLEND);
++        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
++        shapes.begin(ShapeRenderer.ShapeType.Filled);
++        shapes.setColor(0.025f, 0.07f, 0.13f, 0.95f);
++        shapes.rect(panelX, panelY, panelW, panelH);
++        shapes.setColor(0.96f, 0.53f, 0.12f, 1f);
++        shapes.rect(panelX, panelY + panelH - 4f, panelW, 4f);
++        shapes.end();
++        Gdx.gl.glDisable(GL20.GL_BLEND);
++
++        String line = activeDialogueLines[activeDialogueLine];
++        int separator = line.indexOf('|');
++        String speaker = separator >= 0 ? line.substring(0, separator) : "CAPTAIN";
++        String message = separator >= 0 ? line.substring(separator + 1) : line;
++        boolean captainSpeaking = speaker.equalsIgnoreCase("CAPTAIN");
++        float portraitSize = panelH - 10f * uiScale;
++        float portraitX = panelX + 8f * uiScale;
++        float portraitY = panelY + 4f * uiScale;
++        float textX = captainSpeaking ? portraitX + portraitSize + 18f * uiScale : panelX + 24f * uiScale;
++        float textWidth = captainSpeaking
++                ? panelX + panelW - textX - 18f * uiScale
++                : panelW - 48f * uiScale;
++
++        batch.setProjectionMatrix(hudCamera.combined);
++        batch.begin();
++        if (captainSpeaking && captainPortrait != null) {
++            batch.draw(captainPortrait, portraitX, portraitY, portraitSize, portraitSize);
++        }
++        announcementFont.setColor(Color.valueOf("FFB64D"));
++        announcementFont.draw(batch, speaker, textX, panelY + panelH - 28f * uiScale);
++        objectiveFont.setColor(Color.WHITE);
++        float messageScaleX = objectiveFont.getData().scaleX;
++        float messageScaleY = objectiveFont.getData().scaleY;
++        objectiveFont.getData().setScale(messageScaleX * 1.4f, messageScaleY * 1.4f);
++        objectiveFont.draw(batch, message, textX, panelY + panelH - 62f * uiScale,
++                textWidth, Align.left, true);
++        objectiveFont.getData().setScale(messageScaleX, messageScaleY);
++        promptFont.setColor(Color.LIGHT_GRAY);
++        String prompt = "SPACE / ENTER: Continue  (" + (activeDialogueLine + 1)
++                + "/" + activeDialogueLines.length + ")";
++        glyph.setText(promptFont, prompt);
++        promptFont.draw(batch, prompt, screenW - glyph.width - 22f * uiScale, panelY + 18f * uiScale);
++        batch.end();
++        announcementFont.setColor(Color.WHITE);
++        objectiveFont.setColor(Color.WHITE);
++        promptFont.setColor(Color.WHITE);
++    }
++
++    private void drawTutorialGuides() {
++        if (!tutorial) return;
++        shapes.setProjectionMatrix(camera.combined);
++
++        if (!tutorialWalked) {
++            float x = tutorialCheckpoint.x + tutorialCheckpoint.width * 0.5f;
++            float bob = MathUtils.sin(spriteTime * 4f) * 5f;
++            shapes.begin(ShapeRenderer.ShapeType.Line);
++            shapes.setColor(Color.YELLOW);
++            shapes.rect(tutorialCheckpoint.x, tutorialCheckpoint.y,
++                    tutorialCheckpoint.width, tutorialCheckpoint.height);
++            shapes.end();
++            drawTutorialArrow(x, tutorialCheckpoint.y + tutorialCheckpoint.height + 98f + bob,
++                    "MOVE HERE", Color.GOLD);
++            return;
++        }
++
++        if (rescue.isComplete() && !tutorialBarrier) {
++            for (Drainage drain : flood.getDrains()) {
++                float upstream = ((int) (drain.getPosition().y / 220f) % 2 == 0) ? 1f : -1f;
++                float firstX = drain.getPosition().x + upstream * 76f;
++                float secondX = drain.getPosition().x + upstream * 132f;
++                int placedForDrain = 0;
++                for (FloodBarrier barrier : flood.getBarriers()) {
++                    if (drain.getId().equals(barrier.getDrainId()) && barrier.isPlaced()) placedForDrain++;
++                }
++                shapes.begin(ShapeRenderer.ShapeType.Line);
++                shapes.setColor(Color.CYAN);
++                shapes.circle(firstX, drain.getPosition().y, 21f, 24);
++                shapes.circle(secondX, drain.getPosition().y, 21f, 24);
++                shapes.end();
++                float targetX = placedForDrain == 0 ? firstX : secondX;
++                float bob = MathUtils.sin(spriteTime * 4f) * 5f;
++                drawTutorialArrow(targetX, drain.getPosition().y + 100f + bob,
++                        placedForDrain == 0 ? "BARRIER 1/2" : "BARRIER 2/2", Color.CYAN);
++                return;
++            }
++        }
++    }
++
++    private void drawTutorialArrow(float x, float topY, String label, Color color) {
++        shapes.setProjectionMatrix(camera.combined);
++        shapes.begin(ShapeRenderer.ShapeType.Filled);
++        shapes.setColor(color);
++        shapes.rect(x - 5f, topY - 54f, 10f, 38f);
++        shapes.triangle(x - 23f, topY - 50f, x + 23f, topY - 50f, x, topY - 88f);
++        shapes.end();
++
++        batch.setProjectionMatrix(camera.combined);
++        batch.begin();
++        objectiveFont.setColor(color);
++        glyph.setText(objectiveFont, label);
++        objectiveFont.draw(batch, label, x - glyph.width * 0.5f, topY + 12f);
++        batch.end();
++        objectiveFont.setColor(Color.WHITE);
++    }
++
+     private void drawAbilityLabels(float cx, float cy, float radius, String title, String keyText, Color keyColor) {
+         abilityKeyFont.setColor(keyColor);
+         glyph.setText(abilityKeyFont, keyText);
+@@ -2181,6 +2502,7 @@ public class TalambanGameScreen extends ScreenAdapter {
+         disposed = true;
+         sprites.dispose();
+         props.dispose();
++        if (captainPortrait != null) captainPortrait.dispose();
+         debugFont.dispose();
+         objectiveFont.dispose();
+         timerFont.dispose();
+@@ -2194,4 +2516,4 @@ public class TalambanGameScreen extends ScreenAdapter {
+         mapRenderer.dispose();
+         map.dispose();
+     }
+-}
+\ No newline at end of file
++}

@@ -1,0 +1,128 @@
+# Dialogue script for the tutorial and Missions 1–3.
+# Keep the section names and SPEAKER|line format intact; the game pauses between lines.
+
+[tutorial.opening]
+CAPTAIN|Welcome to the Cebu Disaster Response team. Before your first operation, we'll practice the skills you'll use in the field.
+PLAYER|Where should I start, sir?
+CAPTAIN|Use WASD or the arrow keys to move. Reach the marked dock, then we'll prepare the rescue boat.
+
+[tutorial.checkpoint]
+CAPTAIN|Good work. Stand in the green launch zone and press E to launch the boat.
+
+[tutorial.boat]
+CAPTAIN|Steer with WASD or the arrow keys. Hold E beside a stranded resident to rescue them.
+CAPTAIN|Bring the boat back to the safe dock and press E to unload your passengers.
+
+[tutorial.rescue]
+DISPATCH|The practice residents have all reached safety.
+CAPTAIN|Great rescues! Now clear the garbage blocking the drainage route. Hold C near garbage, then hold C near the drain.
+
+
+[tutorial.repair]
+CAPTAIN|Repair complete. Repair kits are limited, so save them for damage that could stop a rescue.
+CAPTAIN|Keep going with the rescue. After everyone is safe, hold C beside garbage, then hold C beside the drain.
+
+[tutorial.cleanup]
+CAPTAIN|The garbage and drain are clear, so water can flow away more easily.
+CAPTAIN|Stay alert while the floodwater recedes. Your first response will use these same skills under pressure.
+
+[tutorial.success]
+CAPTAIN|Training complete. You can now begin the Talamban response.
+
+[tutorial.failure]
+CAPTAIN|Training ended before we completed every task.
+CAPTAIN|Review the controls and practice again when you're ready.
+
+[mission1.opening]
+CAPTAIN|Welcome to Talamban. Rain is falling and water levels are beginning to rise.
+PLAYER|What is our priority?
+CAPTAIN|Find the residents and bring them to the Safe Zone. Sail to each person, hold E to rescue, then return to the evacuation gate and press E to unload.
+DISPATCH|Blocked drainage has been reported. Clear nearby garbage before unclogging a drain, and keep watching the flood level.
+CAPTAIN|That's our first assignment. Let's move!
+
+[mission1.flood]
+DISPATCH|Floodwater is rising across Talamban.
+CAPTAIN|Keep to safe routes, stay in the boat through deep water, and get the residents out first.
+
+[mission1.rescue]
+DISPATCH|All identified residents have reached the Safe Zone.
+CAPTAIN|Good work. Now hold C to clear the garbage and unblock the storm drains.
+
+
+[mission1.cleanup]
+CAPTAIN|The garbage is cleared and the drain is open. Water can flow away more freely now.
+DISPATCH|Keep the evacuation route open while the floodwater recedes.
+
+[mission1.success]
+DISPATCH|Talamban response complete. Residents are safe and drainage is restored.
+CAPTAIN|Excellent work. Early evacuation and clear waterways helped protect this community.
+
+[mission1.failure]
+CAPTAIN|We couldn't complete the Talamban response in time.
+CAPTAIN|Review the mission report, then regroup and try again.
+
+[mission2.opening]
+CAPTAIN|Heavy rain is flooding Banilad and Colon. Several roads are blocked, so response routes matter as much as the rescues.
+DISPATCH|Rescue residents first. Then clear traffic obstacles by staying nearby and holding E.
+CAPTAIN|Keep at least one emergency route open. You'll handle the cleanup yourself after the rescues.
+
+[mission2.flood]
+DISPATCH|Water is rising and road access is getting worse.
+CAPTAIN|Prioritize people in immediate danger, then reopen the blocked routes so responders can get through.
+
+[mission2.rescue]
+DISPATCH|All identified residents have reached safety.
+CAPTAIN|Now focus on the roads. Hold E beside a traffic obstacle until the route is clear.
+
+[mission2.first_road]
+CAPTAIN|That route is open. Clear roads let emergency vehicles reach people and supplies faster.
+
+[mission2.all_roads]
+DISPATCH|Emergency access has been restored across the area.
+CAPTAIN|Good. Finish the cleanup and keep the routes clear as the water recedes.
+
+[mission2.cleanup]
+CAPTAIN|The roads, garbage, and drainage are cleared. Keep the evacuation path available for returning teams.
+
+[mission2.success]
+DISPATCH|Banilad and Colon are secured. Civilians are safe and emergency access is restored.
+CAPTAIN|Well done. Coordination kept the response moving despite flooded roads.
+
+[mission2.failure]
+CAPTAIN|We couldn't secure every civilian and route in time.
+CAPTAIN|Review the report, then plan a safer route for the next attempt.
+
+[mission3.opening]
+CAPTAIN|Flooding is severe around A.S. Fortuna, and relief supplies are limited. We'll need to choose where each delivery can do the most good.
+DISPATCH|Use J near a yellow depot to collect supplies. Your boat carries only two kits at a time.
+CAPTAIN|Use K near a relief zone to deliver. Check each zone's priority, and plan depot stops around the sectors that need help most.
+PLAYER|Understood. We'll evacuate residents and deliver supplies carefully.
+
+[mission3.flood]
+DISPATCH|Flood conditions are worsening around A.S. Fortuna.
+CAPTAIN|Keep rescues moving, protect the routes you need, and don't waste a supply run.
+
+[mission3.rescue]
+DISPATCH|All identified residents have reached safety.
+CAPTAIN|Now move relief kits to the emergency sectors. Collect no more than two at a time and return to a depot when your bag is empty.
+
+[mission3.first_supply]
+CAPTAIN|Supplies collected. Your boat can carry two kits, so combine nearby deliveries into one trip when you can.
+
+[mission3.first_delivery]
+CAPTAIN|Delivery received. The sectors have different priorities; secure the highest-priority areas early when possible.
+
+[mission3.sectors]
+DISPATCH|Every emergency sector has received its required supplies.
+CAPTAIN|Good planning. Finish clearing the garbage and blocked drains so the flood can recede.
+
+[mission3.cleanup]
+CAPTAIN|Drainage is clear and relief has reached the affected sectors. Keep the evacuation route open while water levels fall.
+
+[mission3.success]
+DISPATCH|A.S. Fortuna is stabilized. Residents are safe, relief is delivered, and drainage is restored.
+CAPTAIN|Excellent coordination. Every supply run and rescue helped the community recover.
+
+[mission3.failure]
+CAPTAIN|We couldn't stabilize A.S. Fortuna in time.
+CAPTAIN|Check the report and reconsider the order of rescues, supply runs, and cleanup.
