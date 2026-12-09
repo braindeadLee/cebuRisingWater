@@ -33,7 +33,7 @@
   <object id="22" name="evacuation-gate" x="295.143" y="535.709" width="206" height="210"/>
  </objectgroup>
  <objectgroup id="6" name="BoatUnloadZone" visible="0">
-  <object id="23" name="training-dock" x="256.89" y="529.165" width="276.195" height="250.602"/>
+  <object id="23" name="training-dock" x="256.89" y="431.165" width="266.195" height="336.602"/>
  </objectgroup>
  <objectgroup id="7" name="PlayerSpawn" visible="0">
   <object id="24" name="player-start" x="388.835" y="477.456">

@@ -24,8 +24,10 @@ import com.risingwaters.view.ui.UiTheme;
 
 /** Menu keeps the current mission instance alive until Resume, Retry, or Quit. */
 public final class PauseMenuScreen extends ScreenAdapter {
-    private static final float W = 1280f, H = 720f;
+    private static final float W = 1280f;
+    private static final float H = 720f;
     private static final String[] OPTIONS = {"RESUME", "RETRY MISSION", "SETTINGS", "MAIN MENU", "EXIT GAME"};
+
     private final CebuRisingWatersGame game;
     private final TalambanGameScreen pausedGame;
     private final boolean tutorial;
@@ -34,7 +36,9 @@ public final class PauseMenuScreen extends ScreenAdapter {
     private final FitViewport viewport = new FitViewport(W, H, camera);
     private final SpriteBatch batch = new SpriteBatch();
     private final ShapeRenderer shapes = new ShapeRenderer();
-    private final BitmapFont titleFont, bodyFont, smallFont;
+    private final BitmapFont titleFont;
+    private final BitmapFont bodyFont;
+    private final BitmapFont smallFont;
     private final GlyphLayout layout = new GlyphLayout();
     private final Rectangle[] buttons = new Rectangle[OPTIONS.length];
     private final Vector2 mouse = new Vector2();
@@ -44,17 +48,23 @@ public final class PauseMenuScreen extends ScreenAdapter {
     private boolean vsync;
     private int selected;
     private boolean switched;
+
     private final InputAdapter input = new InputAdapter() {
         @Override public boolean touchDown(int x, int y, int pointer, int button) {
             if (button != Input.Buttons.LEFT) return false;
-            mouse.set(x, y); viewport.unproject(mouse);
+            mouse.set(x, y);
+            viewport.unproject(mouse);
             if (settings) {
                 if (new Rectangle(463, 325, 354, 65).contains(mouse)) toggleVsync();
                 else if (new Rectangle(463, 230, 354, 65).contains(mouse)) settings = false;
                 return true;
             }
             for (int i = 0; i < buttons.length; i++) {
-                if (buttons[i].contains(mouse)) { selected = i; choose(i); return true; }
+                if (buttons[i].contains(mouse)) {
+                    selected = i;
+                    choose(i);
+                    return true;
+                }
             }
             return false;
         }
@@ -68,15 +78,19 @@ public final class PauseMenuScreen extends ScreenAdapter {
         this.mission = mission;
         Preferences prefs = Gdx.app.getPreferences("cebu-rising-waters-ui");
         vsync = prefs.getBoolean("vsync", true);
+
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/Roboto-Bold.ttf"));
         titleFont = makeFont(generator, 42);
         bodyFont = makeFont(generator, 23);
         smallFont = makeFont(generator, 18);
         generator.dispose();
-        for (int i = 0; i < buttons.length; i++) buttons[i] = new Rectangle(445, 427 - i * 76, 390, 60);
-        // Capture the last rendered game frame. If unavailable, use the existing background.
+
+        for (int i = 0; i < buttons.length; i++) {
+            buttons[i] = new Rectangle(445, 427 - i * 76, 390, 60);
+        }
         try {
-            Pixmap image = ScreenUtils.getFrameBufferPixmap(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            Pixmap image = ScreenUtils.getFrameBufferPixmap(0, 0,
+                    Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
             background = new Texture(image);
             image.dispose();
             frame = new TextureRegion(background);
@@ -111,26 +125,40 @@ public final class PauseMenuScreen extends ScreenAdapter {
     private void choose(int index) {
         if (switched) return;
         switch (index) {
-            case 0: switched = true; game.setScreen(pausedGame); dispose(); break;
+            case 0:
+                switched = true;
+                game.setScreen(pausedGame);
+                dispose();
+                break;
             case 1:
                 switched = true;
                 game.setScreen(tutorial ? new TalambanGameScreen(game, true)
-                    : mission == 2 ? new BaniladColonGameScreen(game)
-                    : mission == 3 ? new FortunaGameScreen(game)
-                    : new TalambanGameScreen(game));
-                pausedGame.dispose(); dispose(); break;
-            case 2: settings = true; break;
+                        : game.createMissionScreen(mission));
+                pausedGame.dispose();
+                dispose();
+                break;
+            case 2:
+                settings = true;
+                break;
             case 3:
-                switched = true; game.setScreen(new MainMenuScreen(game));
-                pausedGame.dispose(); dispose(); break;
-            case 4: Gdx.app.exit(); break;
-            default: break;
+                switched = true;
+                game.setScreen(new MainMenuScreen(game));
+                pausedGame.dispose();
+                dispose();
+                break;
+            case 4:
+                Gdx.app.exit();
+                break;
+            default:
+                break;
         }
     }
 
     private void write(BitmapFont font, String text, float x, float y, Color color) {
-        font.setColor(color); font.draw(batch, text, x, y);
+        font.setColor(color);
+        font.draw(batch, text, x, y);
     }
+
     private void centered(BitmapFont font, String text, float centerX, float baseline, Color color) {
         layout.setText(font, text);
         write(font, text, centerX - layout.width / 2f, baseline, color);
@@ -145,41 +173,52 @@ public final class PauseMenuScreen extends ScreenAdapter {
         if (!settings) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.UP)) selected = (selected + OPTIONS.length - 1) % OPTIONS.length;
             if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) selected = (selected + 1) % OPTIONS.length;
-            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) { choose(selected); if (switched) return; }
-        } else if (Gdx.input.isKeyJustPressed(Input.Keys.V)) toggleVsync();
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                choose(selected);
+                if (switched) return;
+            }
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.V)) {
+            toggleVsync();
+        }
 
-        viewport.apply(); camera.update();
+        viewport.apply();
+        camera.update();
         ScreenUtils.clear(0.035f, 0.065f, 0.10f, 1f);
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         batch.setColor(Color.valueOf("748C9DBB"));
         batch.draw(frame, 0, 0, W, H);
         batch.setColor(Color.WHITE);
         batch.end();
+
         shapes.setProjectionMatrix(camera.combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         UiTheme.panel(shapes, 360, 76, 560, 570);
         UiTheme.frame(shapes, 388, 543, 504, 77, UiTheme.PANEL_ALT, UiTheme.BORDER);
         if (!settings) {
-            mouse.set(Gdx.input.getX(), Gdx.input.getY()); viewport.unproject(mouse);
+            mouse.set(Gdx.input.getX(), Gdx.input.getY());
+            viewport.unproject(mouse);
             for (int i = 0; i < buttons.length; i++) {
                 boolean hover = buttons[i].contains(mouse);
                 UiTheme.button(shapes, buttons[i].x, buttons[i].y, buttons[i].width, buttons[i].height,
-                               hover || selected == i, false);
+                        hover || selected == i, false);
             }
         } else {
             UiTheme.button(shapes, 463, 325, 354, 65, true, false);
             UiTheme.button(shapes, 463, 230, 354, 65, false, false);
         }
         shapes.end();
+
         batch.begin();
         centered(titleFont, settings ? "SETTINGS" : "GAME PAUSED", 640, 590, UiTheme.WHITE);
         if (!settings) {
-            for (int i = 0; i < OPTIONS.length; i++)
+            for (int i = 0; i < OPTIONS.length; i++) {
                 centered(bodyFont, OPTIONS[i], 640, buttons[i].y + 40, UiTheme.WHITE);
+            }
             centered(smallFont, "ESC: Resume    |    Up/Down + Enter: Select", 640, 109, UiTheme.MUTED);
         } else {
-            centered(bodyFont, "V-SYNC: " + (vsync ? "ON" : "OFF"), 640, 366, UiTheme.WHITE);
+            centered(bodyFont, "VSYNC: " + (vsync ? "ON" : "OFF"), 640, 366, UiTheme.WHITE);
             centered(bodyFont, "BACK", 640, 271, UiTheme.WHITE);
             centered(smallFont, "Press V to toggle; ESC to return", 640, 151, UiTheme.MUTED);
         }
@@ -187,8 +226,14 @@ public final class PauseMenuScreen extends ScreenAdapter {
     }
 
     @Override public void resize(int width, int height) { viewport.update(width, height, true); }
+
     @Override public void dispose() {
-        background.dispose(); titleFont.dispose(); bodyFont.dispose(); smallFont.dispose();
-        shapes.dispose(); batch.dispose();
+        hide();
+        background.dispose();
+        titleFont.dispose();
+        bodyFont.dispose();
+        smallFont.dispose();
+        shapes.dispose();
+        batch.dispose();
     }
 }

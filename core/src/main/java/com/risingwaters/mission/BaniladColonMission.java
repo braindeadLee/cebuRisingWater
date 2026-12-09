@@ -4,62 +4,80 @@ import com.risingwaters.controller.RescueController;
 import com.risingwaters.controller.TrafficController;
 import com.risingwaters.model.Drainage;
 import com.risingwaters.model.FloodBarrier;
-import com.risingwaters.model.GarbagePile;
 import com.risingwaters.model.RescueBoat;
 import com.risingwaters.system.FloodSystem;
 
-// Mission 2 adds road access targets to the familiar flood-response tasks.
+// Mission 2 requires saving at least half the civilians and clearing all traffic obstacles.
 public final class BaniladColonMission extends Mission {
     private final TrafficController traffic;
-    private final MissionObjective rescueGoal, routeGoal, trashGoal, drainGoal, waterGoal;
+    private final MissionObjective rescueGoal;
+    private final MissionObjective routeGoal;
 
     public BaniladColonMission(RescueController rescue, FloodSystem flood, TrafficController traffic) {
-        super("When the Roads Disappear - Banilad / Colon");
+        super("When the Roads Disappear: Banilad / Colon");
         this.traffic = traffic;
-        rescueGoal = new MissionObjective("Evacuate civilians", rescue.getCivilianCount());
-        routeGoal = new MissionObjective("Reopen emergency routes", traffic.getTotalCount());
-        trashGoal = new MissionObjective("Remove road garbage", flood.getGarbage().size);
-        drainGoal = new MissionObjective("Clear drainage", flood.getDrains().size);
-        waterGoal = new MissionObjective("Flood receded", 1);
-        objectives.add(rescueGoal); objectives.add(routeGoal); objectives.add(trashGoal);
-        objectives.add(drainGoal); objectives.add(waterGoal);
+        rescueGoal = new MissionObjective("Rescue as many civilians as possible",
+                rescue.getCivilianCount());
+        routeGoal = new MissionObjective("Clear traffic obstacles", traffic.getTotalCount());
+        objectives.add(rescueGoal);
+        objectives.add(routeGoal);
     }
 
     @Override
-    public void update(float delta, RescueController rescue, FloodSystem flood, RescueBoat boat, int playerHealth) {
+    public void update(float delta, RescueController rescue, FloodSystem flood,
+            RescueBoat boat, int playerHealth) {
         if (isFinished()) return;
         tick(delta);
         rescueGoal.setProgress(rescue.getEvacuatedCount());
         routeGoal.setProgress(traffic.getClearedCount());
-        int trash = 0, drains = 0;
-        for (GarbagePile g : flood.getGarbage()) if (g.isCleared()) trash++;
-        for (Drainage d : flood.getDrains()) if (d.isCleared()) drains++;
-        trashGoal.setProgress(trash); drainGoal.setProgress(drains);
-        waterGoal.setProgress(flood.getDepth() <= 0.01f ? 1 : 0);
-        if (playerHealth <= 0) fail("The responder ran out of health in floodwater.");
-        else if (!boat.canMove()) fail("The rescue boat was destroyed.");
-        else if (rescueGoal.isDone() && routeGoal.isDone() && trashGoal.isDone()
-                && drainGoal.isDone() && waterGoal.isDone()) succeed();
-        else if (isTimeUp()) fail("Time ran out before all roads and civilians were secured.");
+
+        int total = rescue.getCivilianCount();
+        int saved = rescue.getEvacuatedCount();
+
+        if (playerHealth <= 0) {
+            fail("The responder did not survive the floodwaters...");
+        } else if (!boat.canMove()) {
+            fail("Your rescue boat was destroyed...");
+        } else if (rescue.isComplete() && routeGoal.isDone()) {
+            succeed();
+        } else if (isTimeUp()) {
+            boolean savedEnough = total > 0 && saved * 2 >= total;
+            boolean routesDone = routeGoal.isDone();
+            if (savedEnough && routesDone) {
+                succeed();
+            } else if (!routesDone && !savedEnough) {
+                fail("The traffic obstacles were not cleared and too few people were saved...");
+            } else if (!routesDone) {
+                fail("The traffic obstacles were not cleared...");
+            } else {
+                fail("You failed to save enough people...");
+            }
+        }
     }
 
     @Override
     public MissionResult makeResult(RescueController rescue, FloodSystem flood, RescueBoat boat,
             int playerHealth, int repairKits, int startingKits, int startingCleaners) {
         if (!isFinished()) throw new IllegalStateException("Mission still active");
+        int drainsCleared = 0;
+        for (Drainage d : flood.getDrains()) if (d.isCleared()) drainsCleared++;
         int barriers = 0;
         for (FloodBarrier b : flood.getBarriers()) if (b.isPlaced()) barriers++;
-        int reward = getStatus() == Status.SUCCESS
-                ? 750 + routeGoal.getProgress() * 90 + Math.round(boat.getHealth()) * 2
-                    + Math.max(0, playerHealth) * 75 + repairKits * 30 : 0;
-        String reason = getStatus() == Status.SUCCESS
-                ? "Evacuation complete and all emergency routes reopened." : getFailureReason();
-        return new MissionResult(getStatus() == Status.SUCCESS, reason,
+        boolean won = getStatus() == Status.SUCCESS;
+        int reward = won
+                ? 500 + rescueGoal.getProgress() * 80 + routeGoal.getProgress() * 90
+                    + drainsCleared * 45 + Math.round(boat.getHealth()) * 2
+                    + Math.max(0, playerHealth) * 60 + repairKits * 25
+                : 0;
+        String reason = won
+                ? "You saved " + rescueGoal.getProgress() + " people and cleared the emergency routes!"
+                : getFailureReason();
+        return new MissionResult(won, reason,
                 rescueGoal.getProgress(), rescueGoal.getTarget(),
-                trashGoal.getProgress(), trashGoal.getTarget(),
-                drainGoal.getProgress(), drainGoal.getTarget(),
+                0, 0,
+                drainsCleared, flood.getDrains().size,
                 barriers, Math.max(0, startingKits - repairKits),
-                Math.max(0, startingCleaners - flood.getCleaners()), playerHealth,
+                0, playerHealth,
                 Math.round(boat.getHealth()), getElapsed(), reward);
     }
 }

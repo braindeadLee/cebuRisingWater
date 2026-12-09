@@ -45,8 +45,8 @@
   <object id="28" name="evacuation_gate" x="284" y="512" width="142" height="126"/>
   <object id="54" name="evacuation_gate" x="625" y="313" width="142" height="126"/>
  </objectgroup>
- <objectgroup id="5" name="BoatUnloadZone" visible="0">
-  <object id="29" name="boat_unload" x="228" y="300" width="578" height="388"/>
+ <objectgroup id="5" name="BoatUnloadZone">
+  <object id="29" name="boat_unload" x="281" y="424" width="144" height="273"/>
  </objectgroup>
  <objectgroup id="6" name="PlayerSpawn" visible="0">
   <object id="30" name="player-start" x="354" y="522">
