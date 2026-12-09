@@ -49,7 +49,7 @@
   <object id="66" name="hospital-south-gate" x="565.646" y="315.217" width="138.621" height="122.97"/>
  </objectgroup>
  <objectgroup id="6" name="BoatUnloadZone" visible="0">
-  <object id="30" name="hospital-dock" x="145.977" y="288.677" width="610.993" height="366.875"/>
+  <object id="30" name="hospital-dock" x="286.977" y="431.677" width="148" height="250.875"/>
  </objectgroup>
  <objectgroup id="7" name="PlayerSpawn" visible="0">
   <object id="31" name="player-start" x="360" y="560">

@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -18,7 +19,7 @@ import com.risingwaters.CebuRisingWatersGame;
 import com.risingwaters.shop.Shop;
 import com.risingwaters.view.ui.UiTheme;
 
-// Shop layout only. Upgrades and saved funds still belong to Shop and the game.
+// Between mission upgrade shop leading straight into the next campaign mission.
 public final class ShopScreen extends ScreenAdapter {
     private static final float WIDTH = 1280f;
     private static final float HEIGHT = 720f;
@@ -29,7 +30,7 @@ public final class ShopScreen extends ScreenAdapter {
     private static final float ROW_STEP = 70f;
     private static final float ROW_TOP = 510f;
     private static final String[] ICONS = {
-        "capacity", "speed", "health", "cleanup", "repair", "barrier", "volunteer"
+        "capacity", "speed", "health", "repair", "barrier", "volunteer"
     };
     private static final Color PANEL = Color.valueOf("0C2235");
     private static final Color ROW = Color.valueOf("173344");
@@ -40,6 +41,7 @@ public final class ShopScreen extends ScreenAdapter {
     private static final Color DARK = Color.valueOf("071725");
 
     private final CebuRisingWatersGame game;
+    private final int nextMission;
     private final OrthographicCamera camera = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(WIDTH, HEIGHT, camera);
     private final ShapeRenderer shapes = new ShapeRenderer();
@@ -52,13 +54,19 @@ public final class ShopScreen extends ScreenAdapter {
     private final BitmapFont labelFont;
     private final BitmapFont bodyFont;
     private final BitmapFont smallFont;
+    private final Rectangle menuButton = new Rectangle(ROW_X, 42f, 260f, 52f);
+    private final Rectangle nextButton = new Rectangle(ROW_X + ROW_W - 360f, 42f, 360f, 52f);
+    private boolean switched = false;
 
     public ShopScreen(CebuRisingWatersGame game) {
+        this(game, game.hasSave() ? game.getCheckpointMission() : 0);
+    }
+
+    public ShopScreen(CebuRisingWatersGame game, int nextMission) {
         this.game = game;
-        game.getAudio().stopLevelAmbience();
-        game.getAudio().playMenuMusic();
+        this.nextMission = nextMission;
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
-            Gdx.files.internal("fonts/Roboto-Bold.ttf"));
+                Gdx.files.internal("fonts/Roboto-Bold.ttf"));
         titleFont = makeFont(generator, 32);
         labelFont = makeFont(generator, 21);
         bodyFont = makeFont(generator, 17);
@@ -72,9 +80,15 @@ public final class ShopScreen extends ScreenAdapter {
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
     }
 
+    @Override
+    public void show() {
+        game.getAudio().stopLevelAmbience();
+        game.getAudio().playMenuMusic();
+    }
+
     private BitmapFont makeFont(FreeTypeFontGenerator generator, int size) {
         FreeTypeFontGenerator.FreeTypeFontParameter settings =
-            new FreeTypeFontGenerator.FreeTypeFontParameter();
+                new FreeTypeFontGenerator.FreeTypeFontParameter();
         settings.size = size;
         settings.color = Color.WHITE;
         settings.minFilter = Texture.TextureFilter.Linear;
@@ -89,16 +103,47 @@ public final class ShopScreen extends ScreenAdapter {
         return ROW_TOP - index * ROW_STEP;
     }
 
+    private String nextButtonLabel() {
+        if (nextMission == 2) return "NEXT: BANILAD (MISSION 2)";
+        if (nextMission == 3) return "NEXT: A.S. FORTUNA (MISSION 3)";
+        if (nextMission == 1) return "START MISSION 1";
+        return "FINISH CAMPAIGN";
+    }
+
+    private void goToMenu() {
+        if (switched) return;
+        switched = true;
+        game.setScreen(new MainMenuScreen(game));
+        dispose();
+    }
+
+    private void proceedNext() {
+        if (switched) return;
+        switched = true;
+        if (nextMission >= 1 && nextMission <= CebuRisingWatersGame.TOTAL_MISSIONS) {
+            game.setScreen(game.createMissionScreen(nextMission));
+        } else {
+            game.setScreen(new MainMenuScreen(game));
+        }
+        dispose();
+    }
+
     @Override
     public void render(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)
-                || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            game.setScreen(new MainMenuScreen(game));
-            dispose();
+        if (switched) return;
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            goToMenu();
             return;
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+            proceedNext();
+            return;
+        }
+
         Shop shop = game.getShop();
-        for (int i = 0; i < shop.getUpgrades().size; i++) {
+        int upgradeCount = Math.min(shop.getUpgrades().size, icons.length);
+        for (int i = 0; i < upgradeCount; i++) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1 + i)
                     || Gdx.input.isKeyJustPressed(Input.Keys.NUMPAD_1 + i)) {
                 game.buyUpgrade(i);
@@ -109,15 +154,23 @@ public final class ShopScreen extends ScreenAdapter {
         viewport.unproject(pointer);
         int hover = -1;
         if (pointer.x >= ROW_X && pointer.x <= ROW_X + ROW_W) {
-            for (int i = 0; i < shop.getUpgrades().size; i++) {
+            for (int i = 0; i < upgradeCount; i++) {
                 if (pointer.y >= rowY(i) && pointer.y <= rowY(i) + ROW_H) {
                     hover = i;
                     break;
                 }
             }
         }
-        if (hover >= 0 && Gdx.input.justTouched()) {
-            game.buyUpgrade(hover);
+        if (Gdx.input.justTouched()) {
+            if (hover >= 0) {
+                game.buyUpgrade(hover);
+            } else if (menuButton.contains(pointer)) {
+                goToMenu();
+                return;
+            } else if (nextButton.contains(pointer)) {
+                proceedNext();
+                return;
+            }
         }
 
         viewport.apply();
@@ -125,7 +178,6 @@ public final class ShopScreen extends ScreenAdapter {
         ScreenUtils.clear(0.035f, 0.07f, 0.11f, 1f);
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        // Keep the existing Cebu pixel-art background behind the shop.
         batch.setColor(0.78f, 0.86f, 0.93f, 1f);
         batch.draw(background, 0, 0, WIDTH, HEIGHT);
         batch.setColor(Color.WHITE);
@@ -136,23 +188,24 @@ public final class ShopScreen extends ScreenAdapter {
         drawFrame(LEFT, 22, 1056, 676, PANEL, UiTheme.GOLD, 4);
         drawFrame(ROW_X, 583, ROW_W, 103, ROW, EDGE, 2);
         drawFrame(ROW_X + 14, 588, 260, 29, Color.valueOf("07575C"), UiTheme.MINT, 2);
-        for (int i = 0; i < shop.getUpgrades().size; i++) {
+
+        for (int i = 0; i < upgradeCount; i++) {
             Shop.Upgrade upgrade = shop.getUpgrades().get(i);
             int level = shop.getLevel(i);
             int max = upgrade.getMaxLevel();
             float y = rowY(i);
             Color fill = i == hover ? HOVER : i % 2 == 0 ? ROW : ROW_ALT;
             drawFrame(ROW_X, y, ROW_W, ROW_H, fill, i == hover ? UiTheme.GOLD : EDGE, 2);
-            // Icon well and a narrow separator keep the card readable.
+
             shapes.setColor(DARK);
             shapes.rect(ROW_X + 8, y + 7, 55, ROW_H - 14);
             shapes.setColor(EDGE);
             shapes.rect(ROW_X + 74, y + 9, 2, ROW_H - 18);
             shapes.setColor(DULL);
             shapes.rect(ROW_X + 654, y + 11, 1, ROW_H - 22);
+
             float bx = ROW_X + 667;
             float by = y + 14;
-            // The bar shows the actual saved upgrade level.
             shapes.setColor(DARK);
             shapes.rect(bx, by, 103, 10);
             for (int piece = 0; piece < max; piece++) {
@@ -163,18 +216,24 @@ public final class ShopScreen extends ScreenAdapter {
             boolean maxed = level >= max;
             boolean affordable = game.getFunds() >= shop.getCost(i);
             drawFrame(ROW_X + 817, y + 10, 180, 41,
-                maxed ? DARK : affordable ? Color.valueOf("075C60") : Color.valueOf("293B48"),
-                maxed ? UiTheme.MINT : affordable ? UiTheme.GOLD : DULL, 2);
+                    maxed ? DARK : affordable ? Color.valueOf("075C60") : Color.valueOf("293B48"),
+                    maxed ? UiTheme.MINT : affordable ? UiTheme.GOLD : DULL, 2);
         }
-        drawFrame(ROW_X, 50, ROW_W, 36, ROW_ALT, EDGE, 2);
+
+        drawFrame(ROW_X, 108, ROW_W, 38, ROW_ALT, EDGE, 2);
+        UiTheme.button(shapes, menuButton.x, menuButton.y, menuButton.width, menuButton.height,
+                menuButton.contains(pointer), false);
+        UiTheme.button(shapes, nextButton.x, nextButton.y, nextButton.width, nextButton.height,
+                nextButton.contains(pointer), false);
         shapes.end();
 
         batch.begin();
         drawText(titleFont, "RESPONSE EQUIPMENT SHOP", ROW_X + 26, 650, UiTheme.WHITE);
         drawText(bodyFont, "FUNDS", ROW_X + 28, 596, UiTheme.WHITE);
         drawText(labelFont, formatFunds(game.getFunds()), ROW_X + 111, 597, UiTheme.GOLD);
-        drawText(smallFont, "Choose an upgrade  /  1-7", ROW_X + 760, 597, UiTheme.MUTED);
-        for (int i = 0; i < shop.getUpgrades().size; i++) {
+        drawText(smallFont, "Choose an upgrade  |  Keys 1 to 6", ROW_X + 735, 597, UiTheme.MUTED);
+
+        for (int i = 0; i < upgradeCount; i++) {
             Shop.Upgrade upgrade = shop.getUpgrades().get(i);
             int level = shop.getLevel(i);
             int max = upgrade.getMaxLevel();
@@ -186,13 +245,14 @@ public final class ShopScreen extends ScreenAdapter {
             boolean maxed = level >= max;
             boolean affordable = game.getFunds() >= shop.getCost(i);
             drawCentered(bodyFont,
-                maxed ? "MAX" : "Cost " + formatFunds(shop.getCost(i)),
-                ROW_X + 817, y + 27, 180,
-                maxed ? UiTheme.MINT : affordable ? UiTheme.WHITE : DULL);
+                    maxed ? "MAX" : "Cost " + formatFunds(shop.getCost(i)),
+                    ROW_X + 817, y + 27, 180,
+                    maxed ? UiTheme.MINT : affordable ? UiTheme.WHITE : DULL);
         }
-        drawText(bodyFont, fitText(shop.getMessage(), 68), ROW_X + 15, 61, UiTheme.MINT);
-        drawCentered(smallFont, "ESC / ENTER  Back to menu     |     Upgrades stay saved",
-            ROW_X, 36, ROW_W, UiTheme.WHITE);
+
+        drawText(bodyFont, fitText(shop.getMessage(), 68), ROW_X + 15, 121, UiTheme.MINT);
+        drawCentered(labelFont, "MAIN MENU", menuButton.x, menuButton.y + 34f, menuButton.width, UiTheme.WHITE);
+        drawCentered(labelFont, nextButtonLabel(), nextButton.x, nextButton.y + 34f, nextButton.width, UiTheme.GOLD);
         batch.end();
     }
 

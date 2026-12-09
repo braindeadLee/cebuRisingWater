@@ -77,7 +77,7 @@ public final class AudioManager implements Disposable {
 
     // Master volumes: SFX default 100%, Music default 50%
     private float sfxVolume = 1.0f;
-    private float musicVolume = 0.01f;
+    private float musicVolume = 0.075f;
 
     // Configurable music fade durations (seconds)
     private float musicFadeInDuration = 1.2f;
